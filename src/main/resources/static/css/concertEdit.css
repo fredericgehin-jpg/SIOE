@@ -1,0 +1,263 @@
+/* =====================================================================
+   Formulaire concert — mise en page « deux colonnes » (maquette A)
+   Formulaire à gauche, choix du groupe à droite, barre d'actions collante.
+   Toutes les couleurs passent par les variables --hm-* de backoffice.css :
+   la page suit donc le thème sombre comme le thème clair.
+   ===================================================================== */
+
+.ce-page {
+    --ce-bord: rgba(148, 163, 184, 0.22);
+    --ce-bord-champ: rgba(148, 163, 184, 0.45);
+    --ce-fond-bloc: color-mix(in srgb, var(--hm-bg-soft) 88%, #1e293b);
+    --ce-fond-champ: var(--hm-bg);
+    --ce-balance: #d97706;
+    --ce-concert: #2563eb;
+    --ce-ok: #10b981;
+    --ce-alerte: #f59e0b;
+}
+
+.theme-sombre .ce-page { color-scheme: dark; }
+.theme-clair .ce-page  { --ce-fond-bloc: #f1f5f9; }
+
+/* Sous-titre sous le titre de la carte : groupe · scène · jour */
+.ce-sous-titre {
+    margin-top: .25rem;
+    color: var(--hm-text-muted);
+    font-size: .95rem;
+}
+
+/* Libellés lisibles : editUtilisateurStyle.css (chargé sur tout le site) impose
+   « .form-label { color: #212529 !important } », illisible sur fond sombre. */
+.ce-page .form-label,
+.ce-page legend,
+.ce-page .ce-libelle {
+    color: var(--hm-text) !important;
+    font-weight: 600 !important;
+    font-size: .92rem;
+}
+
+.ce-page .form-text,
+.ce-aide {
+    color: var(--hm-text-muted);
+    font-size: .85rem;
+}
+
+/* Champs aux couleurs du thème */
+.ce-page .form-control,
+.ce-page .form-select,
+.ce-page .input-group-text {
+    background-color: var(--ce-fond-champ);
+    color: var(--hm-text);
+    border-color: var(--ce-bord-champ);
+}
+.ce-page .input-group-text { background-color: var(--ce-fond-bloc); }
+.ce-page .form-control::placeholder { color: var(--hm-text-muted); opacity: 1; }
+.ce-page .form-control:focus,
+.ce-page .form-select:focus {
+    border-color: var(--hm-accent-light);
+    box-shadow: 0 0 0 .2rem var(--hm-glow);
+}
+
+/* Blocs de la colonne de gauche et panneau de droite */
+.ce-bloc {
+    background: var(--ce-fond-bloc);
+    border: 1px solid var(--ce-bord);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+}
+.ce-bloc-titre {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--hm-text);
+}
+
+/* ---------- Horaires ---------- */
+.ce-statut {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    border-radius: 999px;
+    padding: .2rem .7rem;
+    font-size: .8rem;
+    border: 1px solid;
+}
+.ce-statut--ok {
+    color: var(--ce-ok);
+    border-color: color-mix(in srgb, var(--ce-ok) 45%, transparent);
+    background: color-mix(in srgb, var(--ce-ok) 12%, transparent);
+}
+.ce-statut--alerte {
+    color: var(--ce-alerte);
+    border-color: color-mix(in srgb, var(--ce-alerte) 45%, transparent);
+    background: color-mix(in srgb, var(--ce-alerte) 12%, transparent);
+}
+
+.ce-creneau {
+    border: 1px solid var(--ce-bord-champ);
+    border-radius: 12px;
+    padding: .75rem 1rem 1rem;
+    margin: 0;
+    height: 100%;
+}
+.ce-creneau legend {
+    float: none;
+    width: auto;
+    padding: 0 .4rem;
+    margin: 0;
+    font-size: .9rem;
+}
+.ce-creneau--balance legend { color: var(--ce-balance) !important; }
+.ce-creneau--concert legend { color: var(--hm-accent-light) !important; }
+.ce-creneau .form-label { font-size: .82rem; font-weight: 500 !important; margin-bottom: .25rem; }
+
+/* Frise : balance + concert sur une même ligne de temps */
+.ce-frise {
+    position: relative;
+    height: 36px;
+    background: var(--ce-fond-champ);
+    border: 1px solid var(--ce-bord);
+    border-radius: 8px;
+    overflow: hidden;
+}
+.ce-frise-barre {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 0 .5rem;
+    font-size: .8rem;
+    font-weight: 500;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.ce-frise-barre--balance { background: #b45309; }
+.ce-frise-barre--concert { background: var(--ce-concert); }
+.ce-graduations {
+    position: relative;
+    height: 1.2rem;
+    margin-top: .25rem;
+    font-size: .75rem;
+    color: var(--hm-text-muted);
+}
+.ce-graduations span {
+    position: absolute;
+    transform: translateX(-50%);
+}
+.ce-graduations span:first-child { transform: none; }
+.ce-graduations span:last-child  { transform: translateX(-100%); }
+
+/* ---------- Colonne de droite : groupe ---------- */
+@media (min-width: 992px) {
+    .ce-colonne-groupe { position: sticky; top: 1rem; }
+}
+
+.ce-carte-groupe {
+    display: flex;
+    gap: .9rem;
+    align-items: center;
+    padding: .9rem;
+    border-radius: 12px;
+    border: 1px solid var(--ce-concert);
+    background: color-mix(in srgb, var(--ce-concert) 12%, var(--ce-fond-bloc));
+}
+.ce-carte-groupe img {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    border-radius: 10px;
+    object-fit: cover;
+}
+.ce-carte-nom { font-size: 1.1rem; font-weight: 700; color: var(--hm-text); }
+.ce-carte-infos { font-size: .88rem; color: var(--hm-text); }
+.ce-carte-desc { font-size: .85rem; color: var(--hm-text-muted); }
+.ce-carte-vide {
+    padding: 1rem;
+    text-align: center;
+    color: var(--hm-text-muted);
+    border: 1px dashed var(--ce-bord-champ);
+    border-radius: 12px;
+}
+
+.ce-liste-groupes {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    max-height: 440px;
+    overflow-y: auto;
+    padding-right: .25rem;
+}
+.ce-option-groupe {
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+    padding: .55rem .75rem;
+    border: 1px solid var(--ce-bord);
+    border-radius: 10px;
+    background: var(--ce-fond-champ);
+    cursor: pointer;
+    margin: 0;
+}
+.ce-option-groupe:hover { border-color: var(--ce-bord-champ); }
+.ce-option-groupe:has(input:checked) {
+    border-color: var(--ce-concert);
+    background: color-mix(in srgb, var(--ce-concert) 14%, var(--ce-fond-champ));
+}
+.ce-option-groupe:has(input:focus-visible) { outline: 2px solid var(--hm-accent-light); outline-offset: 1px; }
+.ce-option-groupe input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin: 0;
+    accent-color: var(--ce-concert);
+}
+.ce-option-groupe img {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 8px;
+    object-fit: cover;
+}
+.ce-option-nom { font-weight: 600; color: var(--hm-text); }
+.ce-option-infos { font-size: .8rem; color: var(--hm-text-muted); }
+.ce-option-groupe .hm-pill { font-size: .7rem; padding: .05rem .5rem; }
+
+/* ---------- Barre d'actions collante ---------- */
+.ce-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 1.5rem -1.5rem -1.5rem;
+    padding: .9rem 1.5rem;
+    background: var(--hm-bg-soft);
+    border-top: 1px solid var(--ce-bord);
+    border-radius: 0 0 14px 14px;
+}
+.ce-actions .ce-aide { margin-right: auto; }
+
+/* Pastilles de style lisibles dans le thème clair (le dégradé sombre de .hm-pill ne l'est pas) */
+.theme-clair .ce-page .hm-pill {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 575.98px) {
+    .ce-bloc { padding: 1rem; }
+    .ce-creneau { padding: .5rem .75rem .75rem; }
+    .ce-carte-groupe img { width: 48px; height: 48px; }
+    /* Sur téléphone, la barre d'actions reste en bas du formulaire au lieu de flotter */
+    .ce-actions { position: static; }
+}
+
+/* Durée de balance différente de celle des Paramètres */
+.ce-ecart { color: #fde68a; font-weight: 500; }
+.theme-clair .ce-ecart { color: #92400e; }

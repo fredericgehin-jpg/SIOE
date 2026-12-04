@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::content})}">
+<head>
+    <title>Mon profil</title>
+</head>
+<body>
+<div th:fragment="content"
+     th:with="photoSrc=${not #strings.isEmpty(utilisateur.urlPhoto) ? '/festival/utilisateurs/photo/' + utilisateur.id : ''}">
+<link rel="stylesheet" th:href="@{/css/profilStyle.css}">
+
+    <!-- Barre supérieure : bouton Retour à droite -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="flex-grow-1 me-3">
+            <div th:if="${succes}" class="alert alert-success py-2 px-3 mb-0" role="alert" th:text="${succes}"></div>
+            <div th:if="${success}" class="alert alert-success py-2 px-3 mb-0" role="alert" th:text="${success}"></div>
+            <div th:if="${erreur}" class="alert alert-danger py-2 px-3 mb-0" role="alert" th:text="${erreur}"></div>
+            <div th:if="${error}" class="alert alert-danger py-2 px-3 mb-0" role="alert" th:text="${error}"></div>
+        </div>
+        <a th:href="@{/dashboard}" class="hm-profil-btn-back">
+            <span>←</span>
+            <span>Retour</span>
+        </a>
+    </div>
+
+    <!-- Formulaire autonome pour la suppression de photo (évite les formulaires imbriqués) -->
+    <form th:if="${photoSrc != ''}"
+          id="form-delete-photo"
+          th:action="@{/profil/photo/supprimer}"
+          method="post"
+          class="d-none">
+        <input type="hidden" th:if="${_csrf != null}"
+               th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    </form>
+
+    <form id="form-profil" th:action="@{/profil}" method="post" enctype="multipart/form-data">
+        <input type="hidden" th:if="${_csrf != null}"
+               th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="row g-4 align-items-stretch">
+            <!-- CARTE GAUCHE : Informations personnelles -->
+            <div class="col-lg-6">
+                <div class="hm-profil-panel h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="hm-profil-panel-title">
+                            <span class="hm-profil-title-icon">👤</span>
+                            <span>Informations personnelles</span>
+                        </h5>
+
+                        <div class="hm-profil-perso-body">
+                            <!-- Colonne Avatar -->
+                            <div class="hm-profil-avatar-col">
+                                <div class="hm-profil-avatar-circle"
+                                     title="Cliquer pour choisir une photo"
+                                     onclick="document.getElementById('photoFile').click()">
+                                    <img id="avatarPreviewImg"
+                                         th:src="${photoSrc != ''} ? @{${photoSrc}} : ''"
+                                         th:attr="data-initial-src=${photoSrc != ''} ? @{${photoSrc}} : ''"
+                                         th:style="${photoSrc == ''} ? 'display:none;' : ''"
+                                         alt="Photo de profil"
+                                         class="hm-profil-avatar-img">
+
+                                    <div id="avatarFallbackIcon"
+                                         th:style="${photoSrc != ''} ? 'display:none;' : ''"
+                                         class="hm-profil-avatar-placeholder">
+                                        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <input type="file"
+                                       id="photoFile"
+                                       name="photoFile"
+                                       accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                                       class="d-none">
+
+                                <div class="d-flex flex-column gap-1 w-100 mt-2">
+                                    <button type="button"
+                                            class="hm-profil-btn-sub"
+                                            onclick="document.getElementById('photoFile').click()">
+                                        <span>📷</span>
+                                        <span>Modifier</span>
+                                    </button>
+
+                                    <button th:if="${photoSrc != ''}"
+                                            type="submit"
+                                            form="form-delete-photo"
+                                            class="hm-profil-btn-sub hm-profil-btn-sub-danger"
+                                            onclick="return confirm('Supprimer votre photo de profil ?')">
+                                        <span>🗑️</span>
+                                        <span>Supprimer</span>
+                                    </button>
+                                </div>
+
+                                <span class="hm-profil-optional-text mt-1">Photo optionnelle</span>
+                                <div id="photoClientError" class="text-danger small fw-bold mt-1 text-center" style="display:none;"></div>
+                            </div>
+
+                            <!-- Colonne Champs -->
+                            <div class="flex-grow-1">
+                                <div class="row g-3 mb-3">
+                                    <div class="col-sm-6">
+                                        <label class="hm-profil-field-label">Nom</label>
+                                        <input type="text"
+                                               class="form-control hm-profil-white-input hm-profil-locked"
+                                               th:value="${utilisateur.nom}"
+                                               readonly disabled>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="hm-profil-field-label">Prénom</label>
+                                        <input type="text"
+                                               class="form-control hm-profil-white-input hm-profil-locked"
+                                               th:value="${utilisateur.prenom}"
+                                               readonly disabled>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="email" class="hm-profil-field-label">Adresse email</label>
+                                    <div class="input-group hm-profil-input-group">
+                                        <span class="input-group-text hm-profil-addon">✉️</span>
+                                        <input type="email"
+                                               id="email"
+                                               name="email"
+                                               th:value="${utilisateur.email}"
+                                               class="form-control hm-profil-white-input"
+                                               required>
+                                    </div>
+                                </div>
+
+                                <!-- Métadonnées du compte -->
+                                <div class="row g-2 pt-2">
+                                    <div class="col-6">
+                                        <div class="hm-profil-meta-label">Date de création :</div>
+                                        <div class="hm-profil-meta-value"
+                                             th:text="${utilisateur.dateCreation != null ? #dates.format(utilisateur.dateCreation, 'dd/MM/yyyy') : '-'}">
+                                            -
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARTE DROITE : Identifiants et Accès -->
+            <div class="col-lg-6">
+                <div class="hm-profil-panel h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="hm-profil-panel-title">
+                            <span class="hm-profil-title-icon">🔑</span>
+                            <span>Identifiants et Accès</span>
+                        </h5>
+
+                        <!-- Identifiant (lecture seule) -->
+                        <div class="mb-3">
+                            <label class="hm-profil-field-label">Identifiant</label>
+                            <div class="input-group hm-profil-input-group">
+                                <span class="input-group-text hm-profil-addon">@</span>
+                                <input type="text"
+                                       class="form-control hm-profil-white-input hm-profil-locked"
+                                       th:value="${utilisateur.identifiant}"
+                                       readonly disabled>
+                            </div>
+                        </div>
+
+                        <!-- Nouveau mot de passe -->
+                        <div class="mb-3">
+                            <label for="nouveauMotDePasse" class="hm-profil-field-label">Nouveau mot de passe</label>
+                            <div class="input-group hm-profil-input-group">
+                                <span class="input-group-text hm-profil-addon">🔒</span>
+                                <input type="password"
+                                       id="nouveauMotDePasse"
+                                       name="nouveauMotDePasse"
+                                       minlength="8"
+                                       placeholder="••••••••"
+                                       autocomplete="new-password"
+                                       class="form-control hm-profil-white-input">
+                                <button type="button"
+                                        class="btn hm-profil-eye-btn"
+                                        data-toggle-pwd="nouveauMotDePasse"
+                                        title="Afficher / masquer le mot de passe">
+                                    👁️
+                                </button>
+                            </div>
+                            <div class="hm-profil-info-hint mt-1">
+                                ⓘ Laissez vide pour conserver le mot de passe actuel.
+                            </div>
+                        </div>
+
+
+                        <!-- Confirmer le mot de passe -->
+                        <div class="mb-2">
+                            <label for="confirmerMotDePasse" class="hm-profil-field-label">
+                                Confirmer le mot de passe
+                            </label>
+
+                            <div class="input-group hm-profil-input-group">
+                                <span class="input-group-text hm-profil-addon">🔒</span>
+
+                                <input type="password"
+                                       id="confirmerMotDePasse"
+                                       name="confirmationMotDePasse"
+                                       minlength="8"
+                                       placeholder="••••••••"
+                                       autocomplete="new-password"
+                                       class="form-control hm-profil-white-input">
+
+                                <button type="button"
+                                        class="btn hm-profil-eye-btn"
+                                        data-toggle-pwd="confirmerMotDePasse"
+                                        title="Afficher / masquer le mot de passe">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="passwordClientError"
+                             class="text-danger small fw-bold mt-1"
+                             style="display:none;">
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex justify-content-end pt-3 mt-3 border-top border-secondary border-opacity-25">
+                        <button type="submit" id="btnSaveProfil" class="hm-btn-primary">
+                            <span>💾</span>
+                            <span>Enregistrer mon profil</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <script th:src="@{/js/profil.js}"></script>
+</div>
+</body>
+</html>

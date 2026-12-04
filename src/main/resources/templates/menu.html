@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.w3.org/1999/xhtml">
+
+<div th:fragment="menu" class="hm-sidebar-menu">
+
+  <!-- En-tête de la sidebar -->
+  <div class="sidebar-header"
+       style="display: flex; align-items: center; justify-content: space-between; padding: 15px 20px;">
+
+    <div class="backoffice-logo sidebar-text"
+         style="margin: 0; display: flex; align-items: center; gap: 10px;">
+
+      <img th:src="${appLogo}" alt="Logo"
+           style="max-height: 32px; max-width: 40px; object-fit: contain;">
+
+      <span th:text="${appNom}">SIOE</span>
+    </div>
+
+    <button type="button" id="toggleSidebarBtn"
+            style="background: transparent; border: none; color: white; cursor: pointer; font-size: 1.2rem; padding: 5px;">
+      ☰
+    </button>
+  </div>
+
+  <div class="backoffice-subtitle sidebar-text"
+       style="padding: 0 20px 15px 20px;">
+    Backoffice organisateur
+  </div>
+
+  <!-- Navigation -->
+  <nav class="backoffice-nav">
+
+    <!-- Menu principal -->
+    <div class="hm-nav-main">
+
+      <a th:href="@{/dashboard}"
+         th:class="${activeMenu eq 'dashboard' ? 'active' : ''}">
+                <span class="menu-icon"
+                      th:text="${menu?.get('menu.dashboard.emoji') ?: '🏠'}">🏠</span>
+        <span class="menu-text"
+              th:text="${menu?.get('menu.dashboard.nom') ?: 'Tableau de bord'}">Tableau de bord</span>
+      </a>
+
+      <a th:href="@{/planning}"
+         th:class="${activeMenu eq 'planning' ? 'active' : ''}">
+                <span class="menu-icon"
+                      th:text="${menu?.get('menu.planning.emoji') ?: '📅'}">📅</span>
+        <span class="menu-text"
+              th:text="${menu?.get('menu.planning.nom') ?: 'Planning'}">Planning</span>
+      </a>
+
+      <a th:href="@{/scenes/liste}"
+         th:class="${activeMenu eq 'scenes' ? 'active' : ''}">
+                <span class="menu-icon"
+                      th:text="${menu?.get('menu.scenes.emoji') ?: '🪩'}">🪩</span>
+        <span class="menu-text"
+              th:text="${menu?.get('menu.scenes.nom') ?: 'Scenes'}">Scenes</span>
+      </a>
+
+      <a th:href="@{/artistes/liste}"
+         th:class="${activeMenu eq 'artiste' ? 'active' : ''}">
+                <span class="menu-icon"
+                      th:text="${menu?.get('menu.artistes.emoji') ?: '🧑‍🎤'}">🧑‍🎤</span>
+        <span class="menu-text"
+              th:text="${menu?.get('menu.artistes.nom') ?: 'Artistes'}">Artistes</span>
+      </a>
+
+      <a th:href="@{/groupes/liste}"
+         th:class="${activeMenu eq 'groupes' ? 'active' : ''}">
+                <span class="menu-icon"
+                      th:text="${menu?.get('menu.groupes.emoji') ?: '🎸'}">🎸</span>
+        <span class="menu-text"
+              th:text="${menu?.get('menu.groupes.nom') ?: 'Groupes'}">Groupes</span>
+      </a>
+
+      <a th:href="@{/concerts/liste}"
+         th:class="${activeMenu eq 'concerts' ? 'active' : ''}">
+                <span class="menu-icon"
+                      th:text="${menu?.get('menu.concerts.emoji') ?: '🎵'}">🎵</span>
+        <span class="menu-text"
+              th:text="${menu?.get('menu.concerts.nom') ?: 'Concerts'}">Concerts</span>
+      </a>
+
+      <a sec:authorize="hasAnyRole('ADMIN', 'ORGANISATEUR')"
+         th:href="@{/parametres/liste}"
+         th:class="${activeMenu eq 'parametres' ? 'active' : ''}">
+                <span class="menu-icon"
+                      th:text="${menu?.get('menu.parametres.emoji') ?: '⚙️'}">⚙️</span>
+        <span class="menu-text"
+              th:text="${menu?.get('menu.parametres.nom') ?: 'Paramètres'}">Paramètres</span>
+      </a>
+
+      <a th:if="${#authorization.expression('hasRole(''ADMIN'')')}"
+         th:href="@{/festival/utilisateurs/liste}"
+         th:class="${activeMenu eq 'utilisateurs' ? 'active' : ''}">
+                <span class="menu-icon"
+                      th:text="${menu?.get('menu.utilisateurs.emoji') ?: '👥'}">👥</span>
+        <span class="menu-text"
+              th:text="${menu?.get('menu.utilisateurs.nom') ?: 'Utilisateurs'}">Utilisateurs</span>
+      </a>
+
+      <a class="disabled">
+                <span class="menu-icon"
+                      th:text="${menu?.get('menu.logistique.emoji') ?: '📦'}">📦</span>
+        <span class="menu-text"
+              th:text="${menu?.get('menu.logistique.nom') ?: 'Logistique &amp; Matériel'}">Logistique &amp; Matériel</span>
+      </a>
+
+      <a class="disabled">
+                <span class="menu-icon"
+                      th:text="${menu?.get('menu.rh.emoji') ?: '🧑‍🤝‍🧑'}">🧑‍🤝‍🧑</span>
+        <span class="menu-text"
+              th:text="${menu?.get('menu.rh.nom') ?: 'RH &amp; Bénévoles'}">RH &amp; Bénévoles</span>
+      </a>
+
+      <a class="disabled">
+                <span class="menu-icon"
+                      th:text="${menu?.get('menu.poi.emoji') ?: '📍'}">📍</span>
+        <span class="menu-text"
+              th:text="${menu?.get('menu.poi.nom') ?: 'Points d''intérêt'}">Points d'intérêt</span>
+      </a>
+
+    </div>
+
+    <!-- Profil toujours en bas -->
+    <div class="hm-menu-bottom" sec:authorize="isAuthenticated()">
+      <a th:href="@{/profil}"
+         th:class="${activeMenu eq 'profil' ? 'active' : ''}">
+        <span class="menu-icon">👤</span>
+        <span class="menu-text">Mon profil</span>
+      </a>
+    </div>
+
+  </nav>
+
+</div>
+</html>

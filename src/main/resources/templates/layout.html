@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(content)">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title th:text="${pageTitle != null ? appNom + ' - ' + pageTitle : appNom}">SIOE</title>
+    <link rel="icon" th:href="${appLogo}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600;700&display=swap" rel="stylesheet">
+
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
+    <link th:href="@{/css/templatemo-festava-live.css}" rel="stylesheet">
+    <link th:href="@{/css/backoffice.css}" rel="stylesheet">
+    <link th:href="@{/css/editUtilisateurStyle.css}" rel="stylesheet">
+    <link th:href="@{/css/pagination.css}" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/profilStyle.css}">
+
+    <meta th:if="${rafraichissement != null and rafraichissement > 0}"
+          http-equiv="refresh" th:content="${rafraichissement}">
+    <meta name="_csrf"        th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <link href="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack.min.css" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack-all.js"></script>
+</head>
+<body th:class="${theme == 'Claire'} ? 'theme-clair' : 'theme-sombre'">
+
+<div class="backoffice-wrapper">
+
+    <aside id="sidebar" class="backoffice-sidebar hm-sidebar">
+        <script>
+            if (localStorage.getItem('sidebar-collapsed') === 'true') {
+                document.getElementById('sidebar').classList.add('collapsed');
+            }
+        </script>
+        <div th:replace="~{menu :: menu}"></div>
+    </aside>
+
+    <main class="backoffice-main main-content">
+        <header class="backoffice-header"
+                style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+            <div>
+                <h1 th:text="${pageTitle != null ? appNom + ' - ' + pageTitle : appNom}">Backoffice</h1>
+                <p class="subtitle">Interface d'administration du festival (groupes, concerts, logistique…)</p>
+            </div>
+
+            <!-- Zone utilisateur en haut à droite -->
+            <div class="hm-user-dropdown" id="hmUserDropdown" sec:authorize="isAuthenticated()">
+                <button type="button"
+                        class="hm-user-trigger"
+                        id="hmUserDropdownBtn"
+                        aria-expanded="false"
+                        aria-haspopup="true">
+
+
+                    <!-- Photo principale : stockage commun utilisé par Utilisateurs -->
+                    <img th:if="${utilisateurConnecte != null
+             and !#strings.isEmpty(utilisateurConnecte.urlPhoto)}"
+                         th:src="@{/festival/utilisateurs/photo/{id}(id=${utilisateurConnecte.id})}"
+                         alt="Avatar"
+                         class="hm-header-avatar"
+                         onerror="this.style.display='none'; var fb = this.parentElement.querySelector('.hm-header-avatar-fallback'); if (fb) fb.style.display='inline-flex';">
+
+                    <!-- Ancienne photo : uniquement pour compatibilité -->
+                    <img th:if="${utilisateurConnecte != null
+             and #strings.isEmpty(utilisateurConnecte.urlPhoto)
+             and !#strings.isEmpty(utilisateurConnecte.photoProfil)}"
+                         th:src="@{/uploads/utilisateur_image/{f}(f=${utilisateurConnecte.photoProfil})}"
+                         alt="Avatar"
+                         class="hm-header-avatar"
+                         onerror="this.style.display='none'; var fb = this.parentElement.querySelector('.hm-header-avatar-fallback'); if (fb) fb.style.display='inline-flex';">
+
+                    <!-- 3. Avatar par défaut si aucune photo n'existe -->
+                    <span th:style="${utilisateurConnecte != null and (!#strings.isEmpty(utilisateurConnecte.photoProfil) or !#strings.isEmpty(utilisateurConnecte.urlPhoto))} ? 'display:none;' : ''"
+                          class="hm-header-avatar-fallback"
+                          aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+    </span>
+
+                    <span class="hm-user-greeting">
+        Bonjour, <strong sec:authentication="name">utilisateur</strong>
+    </span>
+
+                    <svg class="hm-dropdown-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+
+                <div class="hm-user-menu" id="hmUserMenu" role="menu">
+                    <a th:href="@{/profil}" class="hm-user-menu-item" role="menuitem">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>Mon Profil</span>
+                    </a>
+                    <div class="hm-user-menu-divider"></div>
+                    <form th:action="@{/logout}" method="post" style="margin: 0;">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="hm-user-menu-item hm-user-menu-logout" role="menuitem">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            <span>Se déconnecter</span>
+                        </button>
+                    </form>
+                </div>
+
+                <script>
+                    (function () {
+                        const dropdown = document.getElementById('hmUserDropdown');
+                        const btn = document.getElementById('hmUserDropdownBtn');
+                        const menu = document.getElementById('hmUserMenu');
+                        if (!dropdown || !btn || !menu) return;
+
+                        btn.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const isOpen = menu.classList.toggle('open');
+                            btn.setAttribute('aria-expanded', String(isOpen));
+                        });
+
+                        document.addEventListener('click', function (e) {
+                            if (!dropdown.contains(e.target)) {
+                                menu.classList.remove('open');
+                                btn.setAttribute('aria-expanded', 'false');
+                            }
+                        });
+
+                        document.addEventListener('keydown', function (e) {
+                            if (e.key === 'Escape') {
+                                menu.classList.remove('open');
+                                btn.setAttribute('aria-expanded', 'false');
+                            }
+                        });
+                    })();
+                </script>
+            </div>
+        </header>
+
+        <section>
+            <div th:replace="${content}"></div>
+        </section>
+    </main>
+
+</div>
+
+<script th:src="@{/js/jquery.min.js}"></script>
+<script th:src="@{/js/bootstrap.min.js}"></script>
+<script th:src="@{/js/jquery.sticky.js}"></script>
+<script th:src="${@mvcResourceUrlProvider.getForLookupPath('/js/click-scroll.js')}"></script>
+<script th:src="@{/js/custom.js}"></script>
+<script th:src="@{/js/profil.js}"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('toggleSidebarBtn');
+
+        if (toggleBtn && sidebar) {
+            toggleBtn.addEventListener('click', function() {
+                sidebar.classList.toggle('collapsed');
+                const isCollapsed = sidebar.classList.contains('collapsed');
+                localStorage.setItem('sidebar-collapsed', isCollapsed);
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

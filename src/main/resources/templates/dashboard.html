@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(~{::content})}">
+<head><title>Tableau de bord</title></head>
+<body>
+<div th:fragment="content">
+
+  <div class="d-flex justify-content-end gap-2 mb-3">
+    <button id="btn-editer" type="button" class="btn btn-outline-secondary">
+      <i class="bi bi-pencil-square me-1"></i>Éditer la disposition
+    </button>
+    <button id="btn-enregistrer" type="button" class="btn btn-primary px-4" style="display:none;">
+      <i class="bi bi-save me-1"></i>Enregistrer
+    </button>
+    <a th:href="@{/dashboard/parametres}" class="btn btn-outline-secondary">
+      <i class="bi bi-gear me-1"></i>Widgets
+    </a>
+  </div>
+
+  <div class="grid-stack">
+    <div class="grid-stack-item" th:each="wa : ${widgets}"
+         th:attr="gs-id=${wa.widget.name()},
+                  gs-x=${wa.x}, gs-y=${wa.y}, gs-w=${wa.w}, gs-h=${wa.h}">
+      <div class="grid-stack-item-content">
+        <div th:replace="~{dashboard/widgets :: __${wa.widget.fragment}__}"></div>
+      </div>
+    </div>
+  </div>
+
+  <script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+
+      const grid = GridStack.init({ column: 12, cellHeight: 90, margin: 8, staticGrid: true });
+
+      const tokenCsrf  = document.querySelector('meta[name="_csrf"]').content;
+      const headerCsrf = document.querySelector('meta[name="_csrf_header"]').content;
+      const btnEditer      = document.getElementById('btn-editer');
+      const btnEnregistrer = document.getElementById('btn-enregistrer');
+
+      btnEditer.addEventListener('click', function () {
+        grid.setStatic(false);
+        btnEditer.style.display = 'none';
+        btnEnregistrer.style.display = '';
+      });
+
+      btnEnregistrer.addEventListener('click', function () {
+        const disposition = grid.save(false);
+        fetch(/*[[@{/interne/dashboard/disposition}]]*/ '/interne/dashboard/disposition', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', [headerCsrf]: tokenCsrf },
+          body: JSON.stringify(disposition)
+        }).then(function (resp) {
+          if (resp.ok) {
+            location.reload();
+            return;
+          }
+          if (resp.status === 403) {
+            alert("Session expirée ou action non autorisée : rechargez la page.");
+            return;
+          }
+          return resp.json().then(function (j) {
+            alert("Impossible d'enregistrer la disposition : " + (j.erreur || 'erreur ' + resp.status));
+          }, function () {
+            alert("Impossible d'enregistrer la disposition (erreur " + resp.status + ").");
+          });
+        }).catch(function () {
+          alert("Impossible de contacter le serveur.");
+        });
+      });
+
+    });
+  </script>
+</div>
+</body>
+</html>

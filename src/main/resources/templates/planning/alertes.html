@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    Onglet « Alertes » de la page Planning (inclus dans planning/index.html).
+    Variables utilisées : alertes (PlanningAlertes), liens (LiensAlertes), types, statuts, message.
+    Les filtres sont de simples liens : la page est rechargée avec type / statut dans l'URL.
+-->
+<div th:fragment="liste" class="pl-alertes">
+
+    <!-- ---------- Barre d'outils : catégories, statut, ajout ---------- -->
+    <div class="pl-alertes-barre">
+        <nav class="pl-filtres" aria-label="Filtrer par catégorie">
+            <a class="pl-filtre"
+               th:classappend="${alertes.typeFiltre == null} ? 'actif'"
+               th:aria-current="${alertes.typeFiltre == null ? 'true' : null}"
+               th:href="@{${liens.filtre(null, alertes.statutFiltre)}}">
+                <i class="bi bi-funnel" aria-hidden="true"></i> Toutes
+                <span class="pl-filtre-nombre" th:text="${alertes.nbTotal}">7</span>
+            </a>
+            <a th:each="t : ${types}" class="pl-filtre"
+               th:classappend="${alertes.typeFiltre == t} ? 'actif'"
+               th:aria-current="${alertes.typeFiltre == t ? 'true' : null}"
+               th:href="@{${liens.filtre(t, alertes.statutFiltre)}}">
+                <i class="bi" th:classappend="${t.icone}" aria-hidden="true"></i>
+                <span th:text="${t.libelle}">Logistique</span>
+                <span class="pl-filtre-nombre" th:text="${alertes.nombre(t)}">2</span>
+            </a>
+        </nav>
+
+        <div class="pl-alertes-actions">
+            <nav class="pl-vues" aria-label="Filtrer par statut">
+                <a th:each="st : ${statuts}" class="pl-vue"
+                   th:classappend="${alertes.statutFiltre == st} ? 'actif'"
+                   th:aria-current="${alertes.statutFiltre == st ? 'true' : null}"
+                   th:href="@{${liens.filtre(alertes.typeFiltre, st)}}"
+                   th:text="${st.libelle}">Ouvertes</a>
+            </nav>
+            <a th:href="@{/planning/alertes/nouvelle}" class="hm-btn-primary">
+                <span>＋</span><span>Ajouter alerte</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="pl-message" role="status" th:if="${message != null}" th:text="${message}">Alerte créée.</div>
+
+    <!-- ---------- Liste ---------- -->
+    <div class="pl-alertes-liste" th:unless="${alertes.isVide()}">
+        <div class="pl-alerte-ligne pl-alerte-ligne--entete" aria-hidden="true">
+            <span>Gravité</span>
+            <span>Alerte</span>
+            <span>Auteur</span>
+            <span>Catégorie</span>
+            <span>Emplacement</span>
+            <span></span>
+        </div>
+
+        <article th:each="v : ${alertes.alertes}" class="pl-alerte-ligne"
+                 th:classappend="${v.alerte.resolue} ? 'pl-alerte-ligne--reglee'">
+            <span class="pl-gravite" th:classappend="|pl-gravite--${v.alerte.gravite.classeCss}|"
+                  th:text="${v.alerte.gravite.libelle}">Grave</span>
+
+            <div class="pl-alerte-principal">
+                <!-- le lien couvre toute la ligne : un clic n'importe où ouvre le détail -->
+                <a class="pl-alerte-titre" th:href="@{/planning/alertes/{id}(id=${v.alerte.id})}"
+                   th:text="${v.alerte.titre}">Poubelles pleines</a>
+                <span class="pl-alerte-sous-titre" th:text="|#${v.alerte.id} · ${v.dateCreationCourte()}|">#12 · 30/11 à 20h35</span>
+            </div>
+
+            <span class="pl-alerte-auteur" th:title="|Créée par ${v.auteur()}|">
+                <i class="bi bi-person" aria-hidden="true"></i> <span th:text="${v.auteur()}">admin</span>
+            </span>
+
+            <span class="pl-alerte-type">
+                <i class="bi" th:classappend="${v.alerte.type.icone}" aria-hidden="true"></i>
+                <span th:text="${v.alerte.type.libelle}">Propreté</span>
+            </span>
+
+            <span class="pl-alerte-lieu">
+                <i class="bi bi-geo-alt" aria-hidden="true"></i> <span th:text="${v.alerte.emplacement}">Cantine</span>
+            </span>
+
+            <div class="pl-alerte-action">
+                <form th:if="${v.peutValider and !v.alerte.resolue}" method="post"
+                      th:action="@{/planning/alertes/{id}/valider(id=${v.alerte.id})}">
+                    <input type="hidden" name="retour" value="liste">
+                    <input type="hidden" name="statut" th:value="${alertes.statutFiltre.name()}">
+                    <input type="hidden" name="type" th:if="${alertes.typeFiltre != null}" th:value="${alertes.typeFiltre.name()}">
+                    <button type="submit" class="pl-bouton-valider"
+                            th:aria-label="|Marquer l'alerte « ${v.alerte.titre} » comme réglée|">
+                        <i class="bi bi-check2" aria-hidden="true"></i> Valider
+                    </button>
+                </form>
+                <span th:if="${v.alerte.resolue}" class="pl-statut pl-statut--reglee">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i> Réglée
+                </span>
+            </div>
+        </article>
+    </div>
+
+    <p class="pl-vide pl-alertes-vide" th:if="${alertes.isVide()}"
+       th:text="${alertes.statutFiltre.name() == 'REGLEES'} ? 'Aucune alerte réglée pour ce filtre.' : 'Aucune alerte pour ce filtre. Tout va bien !'">
+        Aucune alerte pour ce filtre.</p>
+</div>
+
+</body>
+</html>

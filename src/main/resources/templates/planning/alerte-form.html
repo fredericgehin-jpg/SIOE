@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::content})}">
+<head>
+    <title>Alerte</title>
+</head>
+<body>
+<div th:fragment="content">
+    <link rel="stylesheet" th:href="@{/css/planning.css}">
+
+    <div class="pl-page pl-formulaire">
+        <div class="hm-card">
+            <div class="hm-card-header">
+                <div>
+                    <div class="hm-tag">Planning · Alertes</div>
+                    <div class="hm-card-title">
+                        <span th:if="${idAlerte == null}">⚠️ Nouvelle alerte</span>
+                        <span th:unless="${idAlerte == null}" th:text="|✏️ Modifier l'alerte #${idAlerte}|">Modifier l'alerte</span>
+                    </div>
+                </div>
+                <a th:href="${idAlerte == null} ? @{/planning(onglet='alertes')} : @{/planning/alertes/{id}(id=${idAlerte})}"
+                   class="hm-btn-primary" style="background:#6c757d; color:white;">
+                    <span>←</span><span>Retour</span>
+                </a>
+            </div>
+
+            <div class="p-4">
+                <form method="post" th:object="${alerte}" novalidate
+                      th:action="${idAlerte == null} ? @{/planning/alertes} : @{/planning/alertes/{id}/modifier(id=${idAlerte})}">
+
+                    <div class="alert alert-danger" th:if="${#fields.hasErrors('*')}">
+                        Le formulaire contient des erreurs : corrige les champs en rouge.
+                    </div>
+
+                    <div class="row mb-3">
+                        <!-- Gravité -->
+                        <div class="col-md-6">
+                            <label for="gravite" class="form-label fw-bold">Gravité <span class="text-danger">*</span></label>
+                            <div class="pl-gravite-choix">
+                                <select id="gravite" th:field="*{gravite}" class="form-select pl-select-gravite"
+                                        th:classappend="${#fields.hasErrors('gravite')} ? 'is-invalid'">
+                                    <option value="">-- Choisir la gravité --</option>
+                                    <option th:each="g : ${gravites}" th:value="${g.name()}" th:text="${g.libelle}"
+                                            th:class="|pl-option--${g.classeCss}|"
+                                            th:data-classe="${g.classeCss}">Grave</option>
+                                </select>
+                                <span class="pl-gravite pl-gravite-apercu" id="gravite-apercu" aria-hidden="true"></span>
+                            </div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('gravite')}" th:errors="*{gravite}"></div>
+                            <div class="form-text">Léger (jaune) · Moyen (orange) · Grave (rouge) · Critique (bordeaux)</div>
+                        </div>
+
+                        <!-- Type -->
+                        <div class="col-md-6">
+                            <label for="type" class="form-label fw-bold">Type d'alerte <span class="text-danger">*</span></label>
+                            <select id="type" th:field="*{type}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('type')} ? 'is-invalid'">
+                                <option value="">-- Choisir le type --</option>
+                                <option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.libelle}">Logistique</option>
+                            </select>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
+                        </div>
+                    </div>
+
+                    <!-- Titre -->
+                    <div class="mb-3">
+                        <label for="titre" class="form-label fw-bold">Titre <span class="text-danger">*</span></label>
+                        <input type="text" id="titre" th:field="*{titre}" class="form-control"
+                               th:maxlength="${titreMax}" placeholder="Ex. Poubelles pleines près de la Main Stage"
+                               th:classappend="${#fields.hasErrors('titre')} ? 'is-invalid'"
+                               aria-describedby="titre-compteur">
+                        <div class="d-flex justify-content-between">
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('titre')}" th:errors="*{titre}"></div>
+                            <div class="form-text ms-auto pl-compteur-texte" id="titre-compteur"
+                                 data-compteur-pour="titre" th:data-max="${titreMax}">0 / 40</div>
+                        </div>
+                    </div>
+
+                    <!-- Emplacement -->
+                    <div class="mb-3">
+                        <label for="emplacement" class="form-label fw-bold">Emplacement <span class="text-danger">*</span></label>
+                        <input type="text" id="emplacement" th:field="*{emplacement}" class="form-control"
+                               th:maxlength="${emplacementMax}" placeholder="Où se trouve le problème ? Ex. salle 6232, cantine, entrée nord…"
+                               th:classappend="${#fields.hasErrors('emplacement')} ? 'is-invalid'">
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('emplacement')}" th:errors="*{emplacement}"></div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <label for="description" class="form-label fw-bold">Description <span class="text-danger">*</span></label>
+                        <textarea id="description" th:field="*{description}" class="form-control" rows="6"
+                                  th:maxlength="${descriptionMax}"
+                                  placeholder="Ce qui ne va pas, et ce qu'il faut faire pour régler le problème."
+                                  th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                                  aria-describedby="description-compteur"></textarea>
+                        <div class="d-flex justify-content-between">
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                            <div class="form-text ms-auto pl-compteur-texte" id="description-compteur"
+                                 data-compteur-pour="description" th:data-max="${descriptionMax}">0 / 2000</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a th:href="${idAlerte == null} ? @{/planning(onglet='alertes')} : @{/planning/alertes/{id}(id=${idAlerte})}"
+                           class="hm-btn-primary" style="background:#6c757d; color:white;">Annuler</a>
+                        <button type="submit" class="hm-btn-primary" style="border:none;">
+                            <span>💾</span>
+                            <span th:text="${idAlerte == null} ? 'Créer l\'alerte' : 'Enregistrer'">Créer l'alerte</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Compteurs de caractères (titre et description)
+            document.querySelectorAll('[data-compteur-pour]').forEach(function (compteur) {
+                const champ = document.getElementById(compteur.dataset.compteurPour);
+                const max = Number(compteur.dataset.max);
+                function majCompteur() {
+                    compteur.textContent = champ.value.length + ' / ' + max;
+                    compteur.classList.toggle('pl-compteur-texte--limite', champ.value.length >= max);
+                }
+                champ.addEventListener('input', majCompteur);
+                majCompteur();
+            });
+
+            // Aperçu coloré de la gravité choisie
+            const selectGravite = document.getElementById('gravite');
+            const apercu = document.getElementById('gravite-apercu');
+            function majGravite() {
+                const option = selectGravite.options[selectGravite.selectedIndex];
+                const classe = option ? option.dataset.classe : '';
+                apercu.className = 'pl-gravite pl-gravite-apercu' + (classe ? ' pl-gravite--' + classe : '');
+                apercu.textContent = classe ? option.textContent : '';
+                apercu.hidden = !classe;
+            }
+            selectGravite.addEventListener('change', majGravite);
+            majGravite();
+        })();
+    </script>
+</div>
+</body>
+</html>

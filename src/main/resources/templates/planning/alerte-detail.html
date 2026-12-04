@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::content})}">
+<head>
+    <title>Alerte</title>
+</head>
+<body>
+<div th:fragment="content">
+    <link rel="stylesheet" th:href="@{/css/planning.css}">
+
+    <!-- vue = AlerteVue : l'alerte et les droits de l'utilisateur connecté -->
+    <div class="pl-page" th:with="a=${vue.alerte}">
+
+        <a class="pl-retour" th:href="@{/planning(onglet='alertes')}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Retour aux alertes
+        </a>
+
+        <div class="pl-message" role="status" th:if="${message != null}" th:text="${message}">Alerte créée.</div>
+
+        <article class="pl-carte pl-alerte-detail">
+
+            <!-- ---------- En-tête : titre, gravité, statut, auteur ---------- -->
+            <header class="pl-alerte-entete">
+                <div class="pl-alerte-entete-texte">
+                    <h2 class="pl-alerte-detail-titre">
+                        <span th:text="${a.titre}">Poubelles pleines</span>
+                        <span class="pl-alerte-numero" th:text="|#${a.id}|">#12</span>
+                    </h2>
+                    <div class="pl-alerte-badges">
+                        <span class="pl-gravite" th:classappend="|pl-gravite--${a.gravite.classeCss}|"
+                              th:text="${a.gravite.libelle}">Grave</span>
+                        <span th:unless="${a.resolue}" class="pl-statut pl-statut--ouverte">
+                            <i class="bi bi-exclamation-circle" aria-hidden="true"></i> Ouverte
+                        </span>
+                        <span th:if="${a.resolue}" class="pl-statut pl-statut--reglee">
+                            <i class="bi bi-check2-circle" aria-hidden="true"></i> Réglée
+                        </span>
+                        <span class="pl-discret">
+                            Signalée par <strong th:text="${vue.auteur()}">admin</strong>
+                            le <span th:text="${vue.dateCreation()}">30/11/2026 à 20h35</span>
+                        </span>
+                    </div>
+                    <div class="pl-alerte-lieu pl-alerte-lieu--grand">
+                        <i class="bi bi-geo-alt" aria-hidden="true"></i> <span th:text="${a.emplacement}">Cantine</span>
+                    </div>
+                </div>
+
+                <!-- ---------- Actions (selon les droits) ---------- -->
+                <div class="pl-alerte-boutons">
+                    <form th:if="${vue.peutValider and !a.resolue}" method="post"
+                          th:action="@{/planning/alertes/{id}/valider(id=${a.id})}">
+                        <input type="hidden" name="retour" value="detail">
+                        <button type="submit" class="pl-bouton-valider">
+                            <i class="bi bi-check2" aria-hidden="true"></i> Valider
+                        </button>
+                    </form>
+                    <form th:if="${vue.peutValider and a.resolue}" method="post"
+                          th:action="@{/planning/alertes/{id}/rouvrir(id=${a.id})}">
+                        <button type="submit" class="pl-bouton-secondaire">
+                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Rouvrir
+                        </button>
+                    </form>
+                    <a th:if="${vue.peutModifier}" class="pl-bouton-secondaire"
+                       th:href="@{/planning/alertes/{id}/modifier(id=${a.id})}">
+                        <i class="bi bi-pencil" aria-hidden="true"></i> Modifier
+                    </a>
+                    <form th:if="${vue.peutModifier}" method="post"
+                          th:action="@{/planning/alertes/{id}/supprimer(id=${a.id})}"
+                          onsubmit="return confirm('Supprimer définitivement cette alerte ?');">
+                        <button type="submit" class="pl-bouton-danger">
+                            <i class="bi bi-trash" aria-hidden="true"></i> Supprimer
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            <!-- ---------- Corps : description + informations ---------- -->
+            <div class="pl-alerte-corps">
+                <section class="pl-encadre pl-alerte-description">
+                    <h3><i class="bi bi-chat-left-text" aria-hidden="true"></i> Description</h3>
+                    <!-- white-space: pre-line conserve les retours à la ligne saisis -->
+                    <p class="pl-texte-libre" th:text="${a.description}">Description du problème</p>
+                </section>
+
+                <aside class="pl-encadre">
+                    <h3>Informations</h3>
+                    <dl class="pl-infos">
+                        <dt>Gravité :</dt>
+                        <dd><span class="pl-gravite pl-gravite--petit" th:classappend="|pl-gravite--${a.gravite.classeCss}|"
+                                  th:text="${a.gravite.libelle}">Grave</span></dd>
+                        <dt>Catégorie :</dt>
+                        <dd><i class="bi" th:classappend="${a.type.icone}" aria-hidden="true"></i>
+                            <span th:text="${a.type.libelle}">Propreté</span></dd>
+                        <dt>Emplacement :</dt>
+                        <dd th:text="${a.emplacement}">Cantine</dd>
+                        <dt>Auteur :</dt>
+                        <dd th:text="${vue.auteur()}">admin</dd>
+                        <dt>Créée le :</dt>
+                        <dd th:text="${vue.dateCreation()}">30/11/2026 à 20h35</dd>
+                        <th:block th:if="${a.dateModification != null}">
+                            <dt>Modifiée le :</dt>
+                            <dd th:text="${vue.dateModification()}">30/11/2026 à 21h00</dd>
+                        </th:block>
+                        <th:block th:if="${a.resolue}">
+                            <dt>Réglée par :</dt>
+                            <dd th:text="${vue.resoluePar()}">organisateur</dd>
+                            <dt>Réglée le :</dt>
+                            <dd th:text="${vue.dateResolution()}">30/11/2026 à 21h30</dd>
+                        </th:block>
+                    </dl>
+                </aside>
+            </div>
+        </article>
+    </div>
+</div>
+</body>
+</html>

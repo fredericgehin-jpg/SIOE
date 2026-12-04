@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(~{::content})}">
+<head>
+    <title>Paramètres</title>
+</head>
+<body>
+<div th:fragment="content">
+    <div class="hm-card">
+        <div class="hm-card-header">
+            <div>
+                <div class="hm-tag">Administration</div>
+                <div class="hm-card-title">⚙️ Paramètres de l'application</div>
+            </div>
+        </div>
+
+        <div class="p-4">
+
+            <div class="mb-0" style="border-bottom: 2px solid #dee2e6; display:flex; gap:4px;">
+                <button type="button" id="tab-general" onclick="switchTab('general')"
+                        style="padding:10px 22px; border:none; border-radius:6px 6px 0 0;
+                               font-weight:600; cursor:pointer; background:#f0f0f0; color:#1a1a2e;
+                               border-bottom:2px solid #f0f0f0; margin-bottom:-2px;">
+                    ⚙️ Général
+                </button>
+                <button type="button" id="tab-editions" onclick="switchTab('editions')"
+                        style="padding:10px 22px; border:none; border-radius:6px 6px 0 0;
+                               font-weight:600; cursor:pointer; background:#1a1a2e; color:white;
+                               border-bottom:2px solid transparent; margin-bottom:-2px;">
+                    🎪 Éditions
+                </button>
+            </div>
+
+            <div id="panel-general" class="mt-3">
+                <form th:action="@{/parametres}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                    <div class="mb-4 p-3" style="border:1px solid #333; border-radius:8px;">
+                        <div style="color:#e67e22; font-weight:700; margin-bottom:16px;">⚙️ Général</div>
+                        <div class="row align-items-start">
+                            <div class="col-md-6 mb-3" style="text-align:center;">
+                                <label class="form-label fw-bold d-block">Logo de l'application</label>
+                                <small style="color:var(--hm-text-muted); display:block; margin-bottom:8px;">
+                                    Cliquez sur l'image pour choisir un logo
+                                </small>
+                                <input type="hidden" name="deleteLogo" id="delete-logo-flag" value="false">
+                                <div style="display:inline-flex; align-items:flex-end; gap:8px;">
+                                    <label for="logoFile" style="cursor:pointer; display:inline-block; margin:0;">
+                                        <img id="preview"
+                                             th:src="${appLogo}"
+                                             alt="Logo"
+                                             style="width:180px; height:180px; border-radius:5%; object-fit:contain; background:#222; padding:8px;">
+                                    </label>
+                                    <button type="button" class="btndel" id="btnSupprimerLogo"
+                                            th:style="${hasCustomLogo} ? '' : 'display:none;'"
+                                            title="Supprimer le logo">
+                                        <svg viewBox="0 0 15 17.5" height="17.5" width="15" xmlns="http://www.w3.org/2000/svg" class="icon">
+                                            <path transform="translate(-2.5 -1.25)" d="M15,18.75H5A1.251,1.251,0,0,1,3.75,17.5V5H2.5V3.75h15V5H16.25V17.5A1.251,1.251,0,0,1,15,18.75ZM5,5V17.5H15V5Zm7.5,10H11.25V7.5H12.5V15ZM8.75,15H7.5V7.5H8.75V15ZM12.5,2.5h-5V1.25h5V2.5Z" id="Fill"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <input type="file" id="logoFile" name="logoFile" accept="image/*" style="display:none;">
+                            </div>
+
+                            <div th:each="p : ${parametres}"
+                                 th:if="${#strings.startsWith(p.codeParametre, 'app.') and p.codeParametre != 'app.logo'}"
+                                 class="col-md-6 mb-3">
+                                <input type="hidden" name="ids" th:value="${p.idParametre}">
+                                <label class="form-label fw-bold" th:text="${p.libelleParametre}"></label>
+                                <input type="text" class="form-control" name="valeurs" th:value="${p.valeurParametre}">
+                            </div>
+                        </div>
+
+                        <script th:inline="javascript">
+                            const placeholderLogoUrl = /*[[@{/assets/752692.png}]]*/ '/assets/752692.png';
+                            const inputLogo = document.getElementById('logoFile');
+                            const previewLogo = document.getElementById('preview');
+                            const btnSupprLogo = document.getElementById('btnSupprimerLogo');
+                            const deleteLogoFlag = document.getElementById('delete-logo-flag');
+
+                            inputLogo.addEventListener('change', function (e) {
+                                const file = e.target.files[0];
+                                if (file) {
+                                    previewLogo.src = URL.createObjectURL(file);
+                                    deleteLogoFlag.value = 'false';
+                                    if (btnSupprLogo) btnSupprLogo.style.display = '';
+                                }
+                            });
+
+                            if (btnSupprLogo) {
+                                btnSupprLogo.addEventListener('click', function () {
+                                    previewLogo.src = placeholderLogoUrl;
+                                    inputLogo.value = '';
+                                    deleteLogoFlag.value = 'true';
+                                    btnSupprLogo.style.display = 'none';
+                                });
+                            }
+                        </script>
+                    </div>
+
+                    <div class="mb-4 p-3" style="border:1px solid #3d6baa; border-radius:8px;">
+                        <div style="color:#3d9be9; font-weight:700; margin-bottom:16px;">🔑 Programmation</div>
+                        <div class="row mt-2">
+                            <div th:each="p : ${parametres}"
+                                 th:if="${#strings.startsWith(p.codeParametre, 'programmation.')}"
+                                 class="col-md-6 mb-3">
+                                <input type="hidden" name="ids" th:value="${p.idParametre}">
+                                <label class="form-label fw-bold" th:text="${p.libelleParametre}"></label>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <input type="number" class="form-control" name="valeurs" th:value="${p.valeurParametre}">
+                                    <span style="color:var(--hm-text-muted);">min</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 p-3" style="border:1px solid #333; border-radius:8px;">
+                        <div style="color:#e67e22; font-weight:700; margin-bottom:16px;">✉️ Coordonnées</div>
+                        <div class="row">
+                            <div th:each="p : ${parametres}"
+                                 th:if="${#strings.startsWith(p.codeParametre, 'contact.')}"
+                                 class="col-md-6 mb-3">
+                                <input type="hidden" name="ids" th:value="${p.idParametre}">
+                                <label class="form-label fw-bold" th:text="${p.libelleParametre}"></label>
+                                <input type="text" class="form-control" name="valeurs" th:value="${p.valeurParametre}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Noms et emojis des entrées du menu (paramètres menu.*) -->
+                    <div class="mb-4 p-3" style="border:1px solid #333; border-radius:8px;">
+                        <div style="color:#3498db; font-weight:700; margin-bottom:16px;">🧭 Menu</div>
+
+                        <!-- 1. Choix de l'entrée du menu à modifier -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="choixMenu" class="form-label fw-bold">Entrée à modifier</label>
+                                <select id="choixMenu" class="form-select" onchange="afficherEntreeMenu()">
+                                    <!-- une option par paramètre "menu.xxx.nom" ; value = xxx -->
+                                    <option th:each="p : ${parametres}"
+                                            th:if="${#strings.startsWith(p.codeParametre, 'menu.') and #strings.endsWith(p.codeParametre, '.nom')}"
+                                            th:value="${#strings.substringBefore(#strings.substringAfter(p.codeParametre, 'menu.'), '.')}"
+                                            th:text="${p.valeurParametre}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Aperçu</label>
+                                <div id="apercuMenu" class="form-control" style="background:transparent; color:inherit;"></div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Champs nom + emoji : tous envoyés au serveur, mais seuls ceux de l'entrée choisie sont visibles -->
+                        <div class="row">
+                            <div th:each="p : ${parametres}"
+                                 th:if="${#strings.startsWith(p.codeParametre, 'menu.')}"
+                                 th:attr="data-entree=${#strings.substringBefore(#strings.substringAfter(p.codeParametre, 'menu.'), '.')}"
+                                 class="col-md-6 mb-3 champ-menu">
+                                <input type="hidden" name="ids" th:value="${p.idParametre}">
+                                <label class="form-label fw-bold"
+                                       th:text="${#strings.endsWith(p.codeParametre, '.nom')} ? 'Nom affiché' : 'Emoji'"></label>
+                                <input type="text" class="form-control" name="valeurs"
+                                       th:classappend="${#strings.endsWith(p.codeParametre, '.nom')} ? 'menu-nom' : 'menu-emoji'"
+                                       th:value="${p.valeurParametre}" oninput="majApercuMenu()">
+                            </div>
+                        </div>
+
+                        <script>
+                            // Affiche seulement les 2 champs de l'entrée choisie dans la liste
+                            function afficherEntreeMenu() {
+                                const choix = document.getElementById('choixMenu').value;
+                                document.querySelectorAll('.champ-menu').forEach(function (champ) {
+                                    if (champ.dataset.entree === choix) {
+                                        champ.style.display = '';
+                                    } else {
+                                        champ.style.display = 'none';
+                                    }
+                                });
+                                majApercuMenu();
+                            }
+
+                            // Aperçu en direct : « emoji nom »
+                            function majApercuMenu() {
+                                const choix = document.getElementById('choixMenu').value;
+                                const bloc = '.champ-menu[data-entree="' + choix + '"] ';
+                                const nom = document.querySelector(bloc + '.menu-nom');
+                                const emoji = document.querySelector(bloc + '.menu-emoji');
+                                let texte = '';
+                                if (emoji) {
+                                    texte = emoji.value + ' ';
+                                }
+                                if (nom) {
+                                    texte = texte + nom.value;
+                                }
+                                document.getElementById('apercuMenu').textContent = texte;
+                            }
+
+                            afficherEntreeMenu(); // au chargement : affiche la première entrée
+                        </script>
+                    </div>
+
+                    <div class="mb-4 p-3" style="border:1px solid #333; border-radius:8px;">
+                        <div style="color:#9b59b6; font-weight:700; margin-bottom:16px;">🖥️ Affichage & système</div>
+                        <div class="row">
+                            <div th:each="p : ${parametres}"
+                                 th:if="${#strings.startsWith(p.codeParametre, 'affichage.')}"
+                                 class="col-md-6 mb-3">
+
+                                <label class="form-label fw-bold" th:text="${p.libelleParametre}"></label>
+
+                                <!-- Cas 1 : Éléments par page -> lié à l'utilisateur connecté (pas à ids/valeurs) -->
+                                <th:block th:if="${#strings.containsIgnoreCase(p.codeParametre, 'page') or #strings.containsIgnoreCase(p.codeParametre, 'pagination')}">
+                                    <!-- Ticket #8 : liste déroulante (mêmes choix que dans les listes) -->
+                                    <select class="form-select" name="elementsParPage"
+                                            th:with="choix=${utilisateur != null && utilisateur.elementsParPage != null ? '' + utilisateur.elementsParPage : p.valeurParametre}">
+                                        <option value="10"  th:selected="${choix == '10'}">10</option>
+                                        <option value="20"  th:selected="${choix == '20'}">20</option>
+                                        <option value="50"  th:selected="${choix == '50'}">50</option>
+                                        <option value="100" th:selected="${choix == '100'}">100</option>
+                                    </select>
+                                </th:block>
+
+                                <!-- Cas 2 : Les autres paramètres affichage.* restent communs -->
+                                <th:block th:unless="${#strings.containsIgnoreCase(p.codeParametre, 'page') or #strings.containsIgnoreCase(p.codeParametre, 'pagination')}">
+                                    <input type="hidden" name="ids" th:value="${p.idParametre}">
+
+                                    <th:block th:if="${p.codeParametre == 'affichage.theme'}">
+                                        <select class="form-select" name="valeurs">
+                                            <option value="Sombre" th:selected="${p.valeurParametre == 'Sombre'}">Sombre</option>
+                                            <option value="Claire" th:selected="${p.valeurParametre == 'Claire'}">Claire</option>
+                                        </select>
+                                    </th:block>
+
+                                    <th:block th:unless="${p.codeParametre == 'affichage.theme'}">
+                                        <input type="text" class="form-control" name="valeurs" th:value="${p.valeurParametre}">
+                                    </th:block>
+                                </th:block>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save me-1"></i>Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="panel-editions" class="table-responsive mt-3" style="display:none;">
+
+                <div style="display:flex; justify-content:flex-end; padding:.5rem 0;">
+                    <a th:href="@{/editions/ajouter}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>Nouvelle édition
+                    </a>
+                </div>
+
+                <table class="hm-table">
+                    <thead>
+                    <tr>
+                        <th>Affiche</th>
+                        <th>Édition</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="e : ${editions}">
+                        <td>
+                            <img th:src="${#strings.isEmpty(e.urlAfficheOfficielle)} ? @{/images/edition/defaultAffiche.png} : (${#strings.startsWith(e.urlAfficheOfficielle, 'http')} ? ${e.urlAfficheOfficielle} : @{/uploads/edition_affiche/{p}(p=${e.urlAfficheOfficielle})})"
+                                 th:alt="${'Affiche de ' + e.nomEdition}"
+                                 style="width:40px; height:56px; border-radius:4px; object-fit:cover;">
+                        </td>
+                        <td><strong th:text="${e.nomEdition}"></strong></td>
+                        <td>
+                            <span th:if="${e.actif}"
+                                  style="background:#27ae60; color:white; padding:3px 10px;
+                                         border-radius:12px; font-size:0.8em; font-weight:600;">
+                                ✅ Active
+                            </span>
+                            <span th:unless="${e.actif}" class="hm-pill">Inactive</span>
+                        </td>
+                        <td>
+                            <a class="hm-link-site"
+                               th:href="@{/editions/ajouter(id=${e.id})}">
+                                ✏️ éditer
+                            </a>
+                            <th:block th:unless="${e.actif}">
+                                &nbsp;|&nbsp;
+                                <form th:action="@{/editions/{id}/activer(id=${e.id})}" method="post"
+                                      style="display:inline; margin:0;">
+                                    <button type="submit" class="hm-link-site"
+                                            style="background:none; border:none; padding:0; cursor:pointer;">
+                                        ⭐ activer
+                                    </button>
+                                </form>
+                                |&nbsp;
+                                <form th:action="@{/editions/{id}/supprimer(id=${e.id})}" method="post"
+                                      style="display:inline; margin:0;"
+                                      onsubmit="return confirm('Supprimer cette édition ?');">
+                                    <button type="submit" class="hm-link-site"
+                                            style="background:none; border:none; padding:0; cursor:pointer;">
+                                        🗑️ supprimer
+                                    </button>
+                                </form>
+                            </th:block>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(editions)}">
+                        <td colspan="4" style="text-align:center; color:#999; padding:20px;">
+                            Aucune édition enregistrée
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.getElementById('panel-general').style.display  = tab === 'general'  ? '' : 'none';
+            document.getElementById('panel-editions').style.display = tab === 'editions' ? '' : 'none';
+
+            const base     = 'padding:10px 22px; border:none; border-radius:6px 6px 0 0; font-weight:600; cursor:pointer; margin-bottom:-2px; ';
+            const active   = 'background:#f0f0f0; color:#1a1a2e; border-bottom:2px solid #f0f0f0;';
+            const inactive = 'background:#1a1a2e; color:white; border-bottom:2px solid transparent;';
+
+            document.getElementById('tab-general').style.cssText  = base + (tab === 'general'  ? active : inactive);
+            document.getElementById('tab-editions').style.cssText = base + (tab === 'editions' ? active : inactive);
+        }
+
+        // Ouvre directement l'onglet via /parametres/liste?tab=editions
+        if (new URLSearchParams(window.location.search).get('tab') === 'editions') {
+            switchTab('editions');
+        }
+    </script>
+</div>
+</body>
+</html>

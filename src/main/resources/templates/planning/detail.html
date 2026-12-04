@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    Contenu de la popup d'un concert (d = PlanningDetail).
+    Il est rendu dans une balise <template> de planning/index.html,
+    puis copié dans la boîte de dialogue par planning.js au clic sur un bloc.
+-->
+<div th:fragment="popup(d)" class="pl-popup-corps" th:with="c=${d.concert}">
+
+    <!-- ---------- En-tête ---------- -->
+    <div class="pl-popup-entete">
+        <img class="pl-popup-image" alt="" th:src="@{${c.logoUrl}}">
+        <div>
+            <span class="pl-badge pl-badge--petit" th:classappend="|pl-badge--${c.isAnnule() ? 'annule' : c.statut.classeCss}|">
+                <span class="pl-badge-point"></span>
+                <span th:text="${c.isAnnule() ? 'Annulé' : c.statut.libelle}">En cours</span>
+            </span>
+            <h3 id="pl-popup-titre" class="pl-popup-titre" th:text="${c.titre}">AC/DC</h3>
+            <div class="pl-popup-scene" th:text="${c.nomScene}">Main Stage</div>
+            <ul class="pl-popup-infos">
+                <li><i class="bi bi-calendar3" aria-hidden="true"></i> <span th:text="${d.date}">Vendredi 3 juillet 2026</span></li>
+                <li><i class="bi bi-clock" aria-hidden="true"></i> <span th:text="|${c.horaires()} (${c.dureeLibelle()})|">19h00 – 20h30 (1h30)</span></li>
+                <li><i class="bi bi-hourglass-split" aria-hidden="true"></i> Durée : <span th:text="${c.dureeLibelle()}">1h30</span></li>
+                <li th:if="${c.isAttribue()}"><i class="bi bi-people-fill" aria-hidden="true"></i> Groupe : <span th:text="${c.titre}">AC/DC</span></li>
+                <li><i class="bi bi-easel2" aria-hidden="true"></i> Scène : <span th:text="${c.nomScene}">Main Stage</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ---------- Onglets ---------- -->
+    <div class="pl-onglets" role="tablist" aria-label="Informations du concert">
+        <button type="button" role="tab" data-onglet="details" aria-controls="pl-onglet-details">
+            <i class="bi bi-info-circle" aria-hidden="true"></i> Détails</button>
+        <button type="button" role="tab" data-onglet="balance" aria-controls="pl-onglet-balance">Balance</button>
+        <button type="button" role="tab" data-onglet="technique" aria-controls="pl-onglet-technique">Technique</button>
+        <button type="button" role="tab" data-onglet="notes" aria-controls="pl-onglet-notes">
+            Notes <span class="pl-compteur" th:if="${!#lists.isEmpty(d.notes)}" th:text="${#lists.size(d.notes)}">2</span></button>
+        <button type="button" role="tab" data-onglet="historique" aria-controls="pl-onglet-historique">Historique</button>
+    </div>
+
+    <!-- Détails -->
+    <div class="pl-onglet" id="pl-onglet-details" role="tabpanel" data-onglet="details">
+        <div class="pl-popup-grille">
+            <section class="pl-encadre">
+                <h4>Informations générales</h4>
+                <dl class="pl-infos">
+                    <dt>Artiste / Groupe :</dt><dd th:text="${c.titre}">AC/DC</dd>
+                    <dt>Scène :</dt><dd th:text="${c.nomScene}">Main Stage</dd>
+                    <dt>Horaires :</dt><dd th:text="${c.horaires()}">19h00 – 20h30</dd>
+                    <dt>Durée :</dt><dd th:text="${c.dureeLibelle()}">1h30</dd>
+                    <dt>Statut :</dt>
+                    <dd><span class="pl-pastille" th:classappend="|pl-pastille--${c.isAnnule() ? 'annule' : c.statut.classeCss}|"
+                              th:text="${c.isAnnule() ? 'Annulé' : c.statut.libelle}">En cours</span></dd>
+                    <th:block th:if="${d.origine != null}">
+                        <dt>Origine :</dt><dd th:text="${d.anneeCreation != null ? d.origine + ' (depuis ' + d.anneeCreation + ')' : d.origine}">Paris, France</dd>
+                    </th:block>
+                    <th:block th:if="${!#lists.isEmpty(d.styles)}">
+                        <dt>Styles :</dt><dd th:text="${#strings.listJoin(d.styles, ', ')}">Thrash Metal</dd>
+                    </th:block>
+                </dl>
+                <div th:if="${!#lists.isEmpty(d.membres)}" class="pl-membres">
+                    <span class="pl-discret">Membres :</span>
+                    <span th:each="m : ${d.membres}" class="pl-chip" th:text="${m}">James Hetfield</span>
+                </div>
+            </section>
+
+            <section class="pl-encadre">
+                <h4>Prochaine étape</h4>
+                <div th:if="${d.suivant != null}" class="pl-suivant">
+                    <img class="pl-avatar" alt="" th:src="@{${d.suivant.logoUrl}}">
+                    <div>
+                        <div class="pl-nom pl-nom--petit" th:text="${d.suivant.titre}">Artiste B</div>
+                        <div class="pl-discret" th:text="${d.suivant.horaires()}">20h45 – 22h00</div>
+                    </div>
+                </div>
+                <button th:if="${d.suivant != null}" type="button" class="pl-bouton"
+                        th:data-voir-bloc="${d.suivant.concertId}">
+                    Voir sur le planning <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+                <p th:if="${d.suivant == null}" class="pl-discret"
+                   th:text="|Dernière prestation de la journée sur ${c.nomScene}.|">Dernière prestation de la journée.</p>
+            </section>
+        </div>
+        <p th:if="${d.description != null}" class="pl-description" th:text="${d.description}">Description du groupe</p>
+    </div>
+
+    <!-- Balance -->
+    <div class="pl-onglet" id="pl-onglet-balance" role="tabpanel" data-onglet="balance" hidden>
+        <section class="pl-encadre" th:if="${d.hasBalance()}">
+            <h4><i class="bi bi-soundwave" aria-hidden="true"></i> Balance son</h4>
+            <dl class="pl-infos">
+                <dt th:if="${d.balanceDate != null}">Date :</dt>
+                <dd th:if="${d.balanceDate != null}" th:text="${d.balanceDate}">Jeudi 2 juillet 2026</dd>
+                <dt>Horaires :</dt><dd th:text="${d.balanceHoraires()}">18h00 – 18h45</dd>
+                <dt>Durée :</dt><dd th:text="${d.balanceDuree()}">45 min</dd>
+                <dt>Avant le concert :</dt>
+                <dd th:text="${d.balanceAvantConcertLibelle()}">se termine 15 min avant le début</dd>
+            </dl>
+        </section>
+        <p th:unless="${d.hasBalance()}" class="pl-vide">Aucune balance n'est programmée pour ce concert.</p>
+    </div>
+
+    <!-- Technique -->
+    <div class="pl-onglet" id="pl-onglet-technique" role="tabpanel" data-onglet="technique" hidden>
+        <div class="pl-popup-grille">
+            <section class="pl-encadre">
+                <h4><i class="bi bi-volume-up" aria-hidden="true"></i> Son et scène</h4>
+                <dl class="pl-infos">
+                    <dt>Décibels max :</dt><dd th:text="|${d.decibelsMax} dB|">102 dB</dd>
+                    <dt th:if="${d.typeScene != null}">Type de scène :</dt><dd th:if="${d.typeScene != null}" th:text="${d.typeScene}">Plein air</dd>
+                    <dt th:if="${d.capacite != null}">Capacité :</dt><dd th:if="${d.capacite != null}" th:text="|${d.capacite} personnes|">35000 personnes</dd>
+                    <dt th:if="${d.superficie != null}">Superficie :</dt><dd th:if="${d.superficie != null}" th:text="|${d.superficie} m²|">800 m²</dd>
+                    <dt>Plan technique :</dt>
+                    <dd>
+                        <a th:if="${d.planTechnique != null}" target="_blank" rel="noopener"
+                           th:href="@{/scenes/uploads/{f}(f=${d.planTechnique})}">Ouvrir le PDF <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                        <span th:unless="${d.planTechnique != null}" class="pl-discret">Non renseigné</span>
+                    </dd>
+                    <dt>Fiche technique :</dt>
+                    <dd>
+                        <a th:if="${d.ficheTechnique != null and #strings.startsWith(d.ficheTechnique, 'http')}"
+                           th:href="${d.ficheTechnique}" target="_blank" rel="noopener">Ouvrir <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                        <span th:if="${d.ficheTechnique != null and !#strings.startsWith(d.ficheTechnique, 'http')}"
+                              th:text="${d.ficheTechnique}">fiche.pdf</span>
+                        <span th:if="${d.ficheTechnique == null}" class="pl-discret">Non renseignée</span>
+                    </dd>
+                </dl>
+            </section>
+
+            <section class="pl-encadre">
+                <h4><i class="bi bi-telephone" aria-hidden="true"></i> Contacts du groupe</h4>
+                <dl class="pl-infos" th:if="${d.email != null or d.telephone != null or d.siteWeb != null}">
+                    <dt th:if="${d.email != null}">E-mail :</dt>
+                    <dd th:if="${d.email != null}"><a th:href="|mailto:${d.email}|" th:text="${d.email}">contact@groupe.fr</a></dd>
+                    <dt th:if="${d.telephone != null}">Téléphone :</dt>
+                    <dd th:if="${d.telephone != null}"><a th:href="|tel:${d.telephone}|" th:text="${d.telephone}">+33 1 23 45 67 89</a></dd>
+                    <dt th:if="${d.siteWeb != null}">Site web :</dt>
+                    <dd th:if="${d.siteWeb != null}">
+                        <a target="_blank" rel="noopener" th:text="${d.siteWeb}"
+                           th:href="${#strings.startsWith(d.siteWeb, 'http') ? d.siteWeb : 'https://' + d.siteWeb}">www.groupe.fr</a>
+                    </dd>
+                </dl>
+                <p th:unless="${d.email != null or d.telephone != null or d.siteWeb != null}" class="pl-discret">Aucun contact renseigné.</p>
+            </section>
+        </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="pl-onglet" id="pl-onglet-notes" role="tabpanel" data-onglet="notes" hidden>
+        <ul class="pl-notes" th:if="${!#lists.isEmpty(d.notes)}">
+            <li th:each="n : ${d.notes}" th:text="${n}">Prévoir le changement de plateau.</li>
+        </ul>
+        <p th:if="${#lists.isEmpty(d.notes)}" class="pl-vide">Rien à signaler.</p>
+    </div>
+
+    <!-- Historique -->
+    <div class="pl-onglet" id="pl-onglet-historique" role="tabpanel" data-onglet="historique" hidden>
+        <table class="hm-table pl-table" th:if="${!#lists.isEmpty(d.historique)}">
+            <thead><tr><th>Date</th><th>Scène</th><th>Horaires</th><th>Statut</th></tr></thead>
+            <tbody>
+            <tr th:each="h : ${d.historique}" th:classappend="${h.courant} ? 'pl-ligne-courante'">
+                <td th:text="${h.date}">ven. 3 juil.</td>
+                <td th:text="${h.scene}">Main Stage</td>
+                <td th:text="${h.horaires}">19h00 – 20h30</td>
+                <td th:text="${h.courant ? h.statut + ' (ce concert)' : h.statut}">À venir</td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(d.historique)}" class="pl-vide">Aucun historique : pas de groupe attribué.</p>
+    </div>
+
+    <!-- À noter -->
+    <div class="pl-a-noter" th:if="${d.notePrincipale() != null}">
+        <i class="bi bi-lightbulb" aria-hidden="true"></i>
+        <div>
+            <strong>À noter</strong>
+            <div th:text="${d.notePrincipale()}">Prévoir changement de plateau après la prestation.</div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

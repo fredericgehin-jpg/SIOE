@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(~{::content})}">
+<head>
+  <title>Utilisateurs</title>
+</head>
+<body>
+<div th:fragment="content">
+  <div class="hm-card">
+    <div class="hm-card-header">
+      <div>
+        <div class="hm-tag">Administration</div>
+        <div class="hm-card-title">Gestion des utilisateurs</div>
+      </div>
+      <a th:href="@{/register}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Nouvel utilisateur
+      </a>
+    </div>
+
+    <div th:if="${not #strings.isEmpty(erreur)}"
+         role="alert"
+         style="background-color: rgba(231, 76, 60, 0.15); border: 1px solid #e74c3c; color: #ff8a80; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px;">
+      <i class="bi bi-exclamation-triangle-fill" style="color: #e74c3c;"></i>
+      <span th:text="${erreur}"></span>
+    </div>
+    <div th:if="${not #strings.isEmpty(succes)}"
+         role="alert"
+         style="background-color: rgba(46, 204, 113, 0.15); border: 1px solid #2ecc71; color: #82e0aa; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px;">
+      <i class="bi bi-check-circle-fill" style="color: #2ecc71;"></i>
+      <span th:text="${succes}"></span>
+    </div>
+
+    <div th:if="${#lists.isEmpty(utilisateurs)}" style="padding: 40px; text-align: center;">
+      <p>Aucun utilisateur enregistré.</p>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(utilisateurs)}" class="table-responsive">
+      <table class="hm-table">
+        <thead>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Identifiant</th>
+          <th>Email</th>
+          <th>Rôle</th>
+          <th>Statut</th>
+          <th>Créé le</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${utilisateurs}">
+          <td>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img th:if="${not #strings.isEmpty(u.urlPhoto)}"
+                   th:src="@{/festival/utilisateurs/photo/{id}(id=${u.id})}"
+                   th:alt="${'Photo de ' + u.prenom + ' ' + u.nom}"
+                   style="width:40px; height:40px; border-radius:50%; object-fit:cover; flex-shrink:0;">
+              <img th:unless="${not #strings.isEmpty(u.urlPhoto)}"
+                   th:src="@{/images/artistes/defaultAvatar.png}"
+                   alt="Photo par défaut"
+                   style="width:40px; height:40px; border-radius:50%; object-fit:cover; flex-shrink:0;">
+              <strong th:text="${u.nom + ' ' + u.prenom}"></strong>
+            </div>
+          </td>
+          <td th:text="${u.identifiant}"></td>
+          <td th:text="${u.email}"></td>
+          <td>
+            <span th:if="${u.roles != null}">
+              <span th:each="role : ${u.roles}"
+                    class="hm-pill"
+                    th:text="${role.libelle}">
+              </span>
+            </span>
+          </td>
+          <td>
+            <span th:if="${u.actif != null and u.actif}" class="hm-pill">Actif</span>
+            <span th:unless="${u.actif != null and u.actif}" class="hm-pill" style="opacity:0.5;">Inactif</span>
+          </td>
+          <td th:text="${u.dateCreation != null ? #dates.format(u.dateCreation, 'dd/MM/yyyy') : '-'}"></td>
+          <td>
+            <a class="hm-link-site"
+               th:href="@{/festival/utilisateurs/ajouter(id=${u.id})}">
+              ✏️ éditer
+            </a>
+            &nbsp;|&nbsp;
+
+            <span th:if="${u.id == currentUserId}"
+                  class="hm-link-site"
+                  style="color: #95a5a6; opacity: 0.5; cursor: not-allowed;"
+                  title="Impossible de supprimer votre propre compte connecté">
+              🗑️ supprimer
+            </span>
+
+            <span th:if="${u.id != currentUserId and u.id == uniqueAdminId}"
+                  class="hm-link-site"
+                  style="color: #95a5a6; opacity: 0.5; cursor: not-allowed;"
+                  title="Impossible de supprimer l'unique administrateur actif">
+              🗑️ supprimer
+            </span>
+
+            <a th:if="${u.id != currentUserId and u.id != uniqueAdminId}"
+               class="hm-link-site"
+               th:href="@{/festival/utilisateurs/delete/{id}(id=${u.id})}"
+               onclick="return confirm('Supprimer cet utilisateur ?')"
+               style="color: #e74c3c;">
+              🗑️ supprimer
+            </a>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

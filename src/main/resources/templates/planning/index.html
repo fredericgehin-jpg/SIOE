@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::content})}">
+<head>
+    <title>Planning</title>
+</head>
+<body>
+<div th:fragment="content">
+    <link rel="stylesheet" th:href="@{/css/planning.css}">
+
+    <!-- data-direct : la page se rafraîchit toute seule quand on regarde la journée en cours -->
+    <div id="pl-page" class="pl-page" th:data-direct="${vue.jourEnCours}">
+
+        <!-- ================= EN-TÊTE ================= -->
+        <header class="pl-entete">
+            <div>
+                <div class="pl-etiquette">
+                    <span class="pl-point" th:classappend="${vue.etiquette() == 'Concert actif'} ? 'pl-point--direct'"></span>
+                    <span th:text="${vue.etiquette()}">Concert actif</span>
+                </div>
+                <h2 class="pl-titre" th:text="${vue.nomEdition != null ? vue.nomEdition : 'Aucune édition active'}">SIOE Festival</h2>
+                <div class="pl-sous-titre">
+                    <span><i class="bi bi-calendar3" aria-hidden="true"></i> <span th:text="${vue.jourLibelle()}">Vendredi 3 juillet 2026</span></span>
+                    <span><i class="bi bi-clock" aria-hidden="true"></i> <span th:text="${vue.resume.horaires()}">18h00 – 00h00</span></span>
+                </div>
+            </div>
+
+            <div class="pl-entete-droite">
+                <span th:if="${vue.resume.etat != null}"
+                      class="pl-badge"
+                      th:classappend="|pl-badge--${vue.resume.etat.classeCss}|">
+                    <span class="pl-badge-point"></span>
+                    <span th:text="${vue.resume.etat.libelle}">En cours</span>
+                </span>
+
+                <nav class="pl-jours" aria-label="Jours du festival">
+                    <a th:each="d : ${vue.joursFestival}"
+                       th:href="@{/planning(jour=${d})}"
+                       th:text="${vue.jourCourt(d)}"
+                       th:classappend="${d == vue.jour} ? 'actif'"
+                       th:aria-current="${d == vue.jour ? 'page' : null}"
+                       class="pl-jour">ven. 3 juil.</a>
+                    <a th:unless="${vue.jourEnCours}" th:href="@{/planning}" class="pl-jour pl-jour--aujourdhui">
+                        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Aujourd'hui
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- ================= CHIFFRES CLÉS ================= -->
+        <section class="pl-kpis" aria-label="Chiffres clés">
+            <div class="pl-kpi">
+                <i class="bi bi-easel2 pl-kpi-icone pl-kpi-icone--bleu" aria-hidden="true"></i>
+                <div><div class="pl-kpi-valeur" th:text="${vue.resume.nbScenes}">3</div><div class="pl-kpi-libelle">Scènes</div></div>
+            </div>
+            <div class="pl-kpi">
+                <i class="bi bi-people-fill pl-kpi-icone pl-kpi-icone--cyan" aria-hidden="true"></i>
+                <div><div class="pl-kpi-valeur" th:text="${vue.resume.nbGroupes}">8</div><div class="pl-kpi-libelle">Groupes</div></div>
+            </div>
+            <div class="pl-kpi">
+                <i class="bi bi-music-note-beamed pl-kpi-icone pl-kpi-icone--violet" aria-hidden="true"></i>
+                <div><div class="pl-kpi-valeur" th:text="${vue.resume.tempsRestantLibelle()}">4h30</div><div class="pl-kpi-libelle" th:text="${vue.resume.tempsRestantTitre()}">Temps restant</div></div>
+            </div>
+            <div class="pl-kpi pl-kpi--accent">
+                <i class="bi bi-calendar-event pl-kpi-icone pl-kpi-icone--violet" aria-hidden="true"></i>
+                <div><div class="pl-kpi-valeur" th:text="${vue.resume.finLibelle()}">23h30</div><div class="pl-kpi-libelle">Fin du concert</div></div>
+            </div>
+        </section>
+
+        <!-- ================= PLANNING DU CONCERT / ALERTES ================= -->
+        <section id="pl-planning" class="pl-carte pl-planning">
+            <header class="pl-carte-entete">
+                <!-- Onglets : même apparence que Général / Éditions dans Paramètres -->
+                <div class="pl-onglets-principaux" role="tablist" aria-label="Rubriques du planning">
+                    <button type="button" role="tab" id="pl-onglet-planning" class="pl-onglet-principal"
+                            data-onglet-principal="planning" aria-controls="pl-panneau-planning"
+                            th:classappend="${onglet == 'planning'} ? 'actif'"
+                            th:aria-selected="${onglet == 'planning'}">
+                        📅 Planning du concert
+                    </button>
+                    <button type="button" role="tab" id="pl-onglet-alertes" class="pl-onglet-principal"
+                            data-onglet-principal="alertes" aria-controls="pl-panneau-alertes"
+                            th:classappend="${onglet == 'alertes'} ? 'actif'"
+                            th:aria-selected="${onglet == 'alertes'}">
+                        ⚠️ Alertes
+                        <span class="pl-onglet-compteur" th:if="${alertes.nbOuvertes > 0}"
+                              th:text="${alertes.nbOuvertes}"
+                              th:title="|${alertes.nbOuvertes} alerte(s) ouverte(s)|">3</span>
+                    </button>
+                </div>
+
+                <div class="pl-outils" data-outils-onglet="planning" th:hidden="${onglet != 'planning'}">
+                    <div class="pl-vues" role="group" aria-label="Mode d'affichage">
+                        <button type="button" class="pl-vue actif" data-vue="planning" aria-pressed="true">Vue planning</button>
+                        <button type="button" class="pl-vue" data-vue="liste" aria-pressed="false">Vue liste</button>
+                        <button type="button" class="pl-vue" data-vue="compacte" aria-pressed="false">Vue compacte</button>
+                    </div>
+                    <button type="button" class="pl-bouton-icone" id="pl-plein-ecran"
+                            title="Plein écran" aria-label="Afficher le planning en plein écran">
+                        <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ---------- Onglet « Planning du concert » ---------- -->
+            <div id="pl-panneau-planning" role="tabpanel" aria-labelledby="pl-onglet-planning"
+                 data-panneau-principal="planning" th:hidden="${onglet != 'planning'}">
+
+            <ul class="pl-legende" aria-label="Légende">
+                <li><span class="pl-legende-carre pl-legende--a-venir"></span>À venir</li>
+                <li><span class="pl-legende-carre pl-legende--en-cours"></span>En cours</li>
+                <li><span class="pl-legende-carre pl-legende--termine"></span>Terminé</li>
+                <li><span class="pl-legende-carre pl-legende--balance"></span>Balance</li>
+                <li><span class="pl-legende-carre pl-legende--changement"></span>Changement de plateau</li>
+                <li><span class="pl-legende-carre pl-legende--annule"></span>Annulé / non attribué</li>
+            </ul>
+
+            <p th:if="${vue.isVide()}" class="pl-vide">Aucun concert ni balance prévu ce jour-là.</p>
+
+            <!-- ---------- Vue planning (et vue compacte) ---------- -->
+            <div class="pl-defilement" data-panneau="planning">
+                <!-- variable CSS heures : nombre d'heures affichées, pour donner une largeur fixe à chaque heure -->
+                <div class="pl-gantt" th:style="'--heures:' + ${vue.nbHeures}">
+
+                    <!-- Axe du temps -->
+                    <div class="pl-ligne pl-ligne--axe" aria-hidden="true">
+                        <div class="pl-nom-scene"></div>
+                        <div class="pl-axe">
+                            <span th:each="g : ${vue.graduations}"
+                                  th:text="${g.libelle}"
+                                  th:style="'--pos:' + ${g.positionPct}"
+                                  class="pl-graduation">18h00</span>
+                        </div>
+                    </div>
+
+                    <!-- Traits des heures + repère « maintenant », par-dessus toutes les scènes -->
+                    <div class="pl-calque" aria-hidden="true">
+                        <span th:each="g : ${vue.graduations}"
+                              th:style="'--pos:' + ${g.positionPct}"
+                              class="pl-trait"
+                              th:classappend="${g.heurePleine} ? 'pl-trait--heure'"></span>
+                        <span th:if="${vue.positionMaintenantPct != null}"
+                              th:style="'--pos:' + ${vue.positionMaintenantPct}"
+                              class="pl-maintenant">
+                            <span class="pl-maintenant-heure" th:text="${vue.heureMaintenant()}">19h15</span>
+                            <span class="pl-maintenant-libelle"><i class="bi bi-clock-fill"></i> Maintenant</span>
+                        </span>
+                    </div>
+
+                    <!-- Une ligne par scène -->
+                    <div th:each="scene : ${vue.scenes}" class="pl-ligne pl-ligne--scene">
+                        <div class="pl-nom-scene">
+                            <i class="bi pl-scene-icone" th:classappend="${scene.icone}" aria-hidden="true"></i>
+                            <div>
+                                <div class="pl-scene-nom" th:text="${scene.nom}">Main Stage</div>
+                                <div class="pl-scene-type" th:if="${scene.type != null}" th:text="${scene.type}">Plein air</div>
+                            </div>
+                        </div>
+
+                        <div class="pl-pistes">
+                            <div th:if="${scene.isVide()}" class="pl-piste pl-piste--vide">Aucun événement</div>
+
+                            <div th:each="piste : ${scene.pistes}" class="pl-piste">
+                                <button type="button"
+                                        th:each="b : ${piste}"
+                                        class="pl-bloc"
+                                        th:classappend="${b.classesCss()}"
+                                        th:style="'--pos:' + ${b.positionPct} + '; --largeur:' + ${b.largeurPct}"
+                                        th:title="|${b.type.libelle} · ${b.titre} · ${b.horaires()} (${b.dureeLibelle()}) · ${b.statut.libelle}|"
+                                        th:aria-label="|${b.type.libelle} ${b.titre}, ${scene.nom}, ${b.horaires()}, ${b.statut.libelle}|"
+                                        th:data-concert-id="${b.concertId}"
+                                        th:data-onglet="${b.onglet()}">
+                                    <i th:if="${b.icone() != null}" class="bi pl-bloc-icone"
+                                       th:classappend="${b.icone()}" aria-hidden="true"></i>
+                                    <img th:unless="${b.icone() != null}" class="pl-bloc-logo" alt=""
+                                         th:src="@{${b.logoUrl}}" loading="lazy">
+                                    <span class="pl-bloc-texte">
+                                        <span class="pl-bloc-titre"
+                                              th:text="${b.titre}">AC/DC</span>
+                                        <span class="pl-bloc-heures" th:text="${b.horaires()}">19h00 – 20h30</span>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ---------- Vue liste ---------- -->
+            <div class="pl-liste" data-panneau="liste" hidden>
+                <div class="table-responsive">
+                    <table class="hm-table pl-table">
+                        <thead>
+                        <tr>
+                            <th>Horaires</th>
+                            <th>Scène</th>
+                            <th>Événement</th>
+                            <th>Type</th>
+                            <th>Durée</th>
+                            <th>Statut</th>
+                            <th><span class="visually-hidden">Détail</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="b : ${vue.evenements}" th:classappend="|pl-ligne-liste--${b.statut.classeCss}|">
+                            <td th:text="${b.horaires()}">19h00 – 20h30</td>
+                            <td th:text="${b.nomScene}">Main Stage</td>
+                            <td><strong th:text="${b.titre}">AC/DC</strong></td>
+                            <td th:text="${b.type.libelle}">Concert</td>
+                            <td th:text="${b.dureeLibelle()}">1h30</td>
+                            <td><span class="pl-pastille" th:classappend="|pl-pastille--${b.statut.classeCss}|"
+                                      th:text="${b.isAnnule() ? 'Annulé' : b.statut.libelle}">En cours</span></td>
+                            <td>
+                                <button type="button" class="pl-lien"
+                                        th:data-concert-id="${b.concertId}"
+                                        th:data-onglet="${b.onglet()}">Détail <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p th:if="${#lists.isEmpty(vue.evenements)}" class="pl-vide">Aucun événement ce jour-là.</p>
+            </div>
+            </div>
+
+            <!-- ---------- Onglet « Alertes » ---------- -->
+            <div id="pl-panneau-alertes" role="tabpanel" aria-labelledby="pl-onglet-alertes"
+                 data-panneau-principal="alertes" th:hidden="${onglet != 'alertes'}">
+                <div th:replace="~{planning/alertes :: liste}"></div>
+            </div>
+        </section>
+
+        <!-- ================= CARTES DU BAS ================= -->
+        <section class="pl-bas">
+
+            <!-- Prochain événement -->
+            <article class="pl-carte">
+                <h3 class="pl-carte-titre"><i class="bi bi-lightning-charge-fill pl-jaune" aria-hidden="true"></i> Prochain événement</h3>
+                <div th:if="${vue.prochain != null}" class="pl-prochain">
+                    <img class="pl-avatar pl-avatar--grand" alt="" th:src="@{${vue.prochain.logoUrl}}">
+                    <div>
+                        <div class="pl-nom" th:text="${vue.prochain.titre}">AC/DC</div>
+                        <div class="pl-discret" th:text="${vue.prochain.nomScene}">Main Stage</div>
+                        <div class="pl-discret">
+                            <span th:if="${vue.delaiProchain() != ''}" th:text="${vue.delaiProchain()} + ' • '">dans 30 min • </span>
+                            <span th:text="${vue.prochain.horaires()}">20h00 – 20h30</span>
+                        </div>
+                    </div>
+                    <button type="button" class="pl-bouton" th:data-concert-id="${vue.prochain.concertId}" data-onglet="details">
+                        Voir le détail <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <p th:if="${vue.prochain == null}" class="pl-vide">Aucune prestation à venir ce jour-là.</p>
+            </article>
+
+            <!-- Détails de l'événement en cours -->
+            <article class="pl-carte pl-carte--large"
+                     th:with="enCours=${vue.enCoursPrincipal()}, detailEnCours=${enCours != null ? vue.detail(enCours.concertId) : null}">
+                <h3 class="pl-carte-titre"><i class="bi bi-info-circle" aria-hidden="true"></i> Détails de l'événement en cours</h3>
+
+                <div th:if="${enCours != null}" class="pl-en-cours">
+                    <button type="button" class="pl-en-cours-image" th:data-concert-id="${enCours.concertId}" data-onglet="details"
+                            th:aria-label="|Voir le détail de ${enCours.titre}|">
+                        <img alt="" th:src="@{${enCours.logoUrl}}">
+                    </button>
+                    <div class="pl-en-cours-infos">
+                        <span class="pl-badge pl-badge--en-cours pl-badge--petit"><span class="pl-badge-point"></span>En cours</span>
+                        <div class="pl-nom" th:text="${enCours.titre}">Aloest</div>
+                        <div class="pl-discret" th:text="${enCours.nomScene}">Stage 2</div>
+                        <div class="pl-discret"><i class="bi bi-clock" aria-hidden="true"></i>
+                            <span th:text="|${enCours.horaires()} (${enCours.dureeLibelle()})|">19h15 – 20h00 (45 min)</span></div>
+                        <div th:if="${#lists.size(vue.enCours) > 1}" class="pl-aussi">
+                            Également en cours :
+                            <button type="button" class="pl-lien"
+                                    th:each="autre, etat : ${vue.enCours}" th:if="${!etat.first}"
+                                    th:data-concert-id="${autre.concertId}" data-onglet="details"
+                                    th:text="${autre.titre}">Gojira</button>
+                        </div>
+                    </div>
+                    <div class="pl-en-cours-reste" th:if="${detailEnCours != null}">
+                        <div class="pl-discret">Temps restant</div>
+                        <div class="pl-grand-chiffre" th:text="${detailEnCours.tempsRestantLibelle()}">30 min</div>
+                        <div class="pl-barre" role="progressbar" aria-label="Avancement du concert"
+                             th:aria-valuenow="${detailEnCours.progressionPct}" aria-valuemin="0" aria-valuemax="100">
+                            <span th:style="'width:' + ${detailEnCours.progressionPct} + '%'"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${enCours == null}" class="pl-vide">
+                    <p>Aucun concert en cours.</p>
+                    <p th:if="${vue.resume.dernierTermine != null}"
+                       th:text="|Dernier concert terminé : ${vue.resume.dernierTermine.titre} (${vue.resume.dernierTermine.nomScene}, fin à ${vue.resume.dernierTermine.heureFin()}).|">
+                        Dernier concert terminé : …</p>
+                </div>
+            </article>
+
+            <!-- Résumé du concert -->
+            <article class="pl-carte">
+                <h3 class="pl-carte-titre"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i> Résumé du concert</h3>
+                <ul class="pl-resume">
+                    <li><i class="bi bi-music-note-beamed" aria-hidden="true"></i> Artistes joués
+                        <strong th:text="|${vue.resume.artistesJoues} / ${vue.resume.artistesTotal}|">3 / 8</strong></li>
+                    <li><i class="bi bi-people-fill" aria-hidden="true"></i> Groupes joués
+                        <strong th:text="|${vue.resume.groupesJoues} / ${vue.resume.groupesTotal}|">2 / 5</strong></li>
+                    <li><i class="bi bi-clock" aria-hidden="true"></i> Temps écoulé
+                        <strong th:text="${vue.resume.tempsEcouleLibelle()}">1h30</strong></li>
+                    <li th:if="${vue.resume.dernierTermine != null}">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i> Vient de finir
+                        <button type="button" class="pl-lien"
+                                th:data-concert-id="${vue.resume.dernierTermine.concertId}" data-onglet="details"
+                                th:text="|${vue.resume.dernierTermine.titre} (${vue.resume.dernierTermine.heureFin()})|">Megadeth (20h00)</button>
+                    </li>
+                </ul>
+                <div class="pl-progression">
+                    <div class="pl-barre" role="progressbar" aria-label="Avancement de la journée"
+                         th:aria-valuenow="${vue.resume.progressionPct}" aria-valuemin="0" aria-valuemax="100">
+                        <span th:style="'width:' + ${vue.resume.progressionPct} + '%'"></span>
+                    </div>
+                    <span class="pl-progression-libelle" th:text="|${vue.resume.progressionPct} % du concert|">38 % du concert</span>
+                </div>
+            </article>
+        </section>
+
+        <div class="pl-maj">Mis à jour à <span th:text="${vue.heureMaintenant()}">19h15</span>
+            <span th:if="${vue.jourEnCours}"> · actualisation automatique chaque minute</span></div>
+
+        <!-- ================= POPUP DE DÉTAIL ================= -->
+        <dialog id="pl-popup" class="pl-popup" aria-labelledby="pl-popup-titre">
+            <button type="button" class="pl-popup-fermer" data-fermer aria-label="Fermer">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+            <div id="pl-popup-contenu"></div>
+        </dialog>
+
+        <!-- Contenu de chaque popup, copié dans la boîte de dialogue au clic (voir planning.js) -->
+        <template th:each="d : ${vue.details}" th:id="|pl-detail-${d.concert.concertId}|">
+            <div th:replace="~{planning/detail :: popup(${d})}"></div>
+        </template>
+    </div>
+
+    <script th:src="@{/js/planning.js}"></script>
+</div>
+</body>
+</html>

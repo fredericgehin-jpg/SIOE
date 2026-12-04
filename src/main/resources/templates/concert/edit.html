@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(~{::content})}">
+<head>
+  <title>Concerts</title>
+</head>
+<body>
+<div th:fragment="content">
+  <link rel="stylesheet" th:href="@{/css/concertEdit.css}">
+
+  <div class="hm-card ce-page">
+    <div class="hm-card-header">
+      <div>
+        <div class="hm-tag">Édition</div>
+        <div class="hm-card-title">
+          <span th:if="${concert.id != null}" th:text="'Modifier le concert #' + ${concert.id}"></span>
+          <span th:unless="${concert.id != null}">Nouveau concert</span>
+        </div>
+        <!-- Rappel de ce qu'on modifie : groupe · scène · jour -->
+        <div class="ce-sous-titre" th:if="${concert.id != null}">
+          <span th:text="${concert.groupe != null ? concert.groupe.nomGroupe : 'Aucun groupe'}">Groupe</span>
+          <span th:if="${concert.scene != null}" th:text="' · ' + ${concert.scene.nom}"></span>
+          <span th:if="${concert.dateHeureDebut != null}"
+                th:text="' · ' + ${#temporals.format(concert.dateHeureDebut, 'EEEE d MMMM yyyy')}"></span>
+        </div>
+      </div>
+      <a th:href="@{/concerts/liste}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+      </a>
+    </div>
+
+    <div class="p-4">
+
+      <form th:action="@{/concerts/edit}" method="post" id="form-concert"
+            th:attr="data-defaut-min=${defautMin},data-defaut-max=${defautMax},
+                     data-temps-balance=${tempsBalance},
+                     data-groupe-initial=${concert.groupe != null ? concert.groupe.id : ''},
+                     data-groupe-initial-nom=${concert.groupe != null ? concert.groupe.nomGroupe : ''}">
+
+        <div class="alert alert-danger" th:if="${!#maps.isEmpty(erreurs)}">
+          <ul class="mb-0">
+            <li th:each="e : ${erreurs}" th:text="${e.value}"></li>
+          </ul>
+        </div>
+        <!-- Erreurs détectées par le navigateur avant l'envoi (remplace les alert()) -->
+        <div id="ce-alerte-js" class="alert alert-warning d-none" role="alert" tabindex="-1"></div>
+
+        <input type="hidden" name="id" th:value="${concert.id}">
+
+        <!-- Les 4 dates réellement envoyées au contrôleur (LocalDateTime).
+             Elles sont recalculées par concertEdit.js à partir du jour et des 4 heures saisies. -->
+        <input type="hidden" id="dateHeureDebut" name="dateHeureDebut" th:value="${concert.dateHeureDebut}">
+        <input type="hidden" id="dateHeureFin" name="dateHeureFin" th:value="${concert.dateHeureFin}">
+        <input type="hidden" id="heureBalanceDebut" name="heureBalanceDebut" th:value="${concert.heureBalanceDebut}">
+        <input type="hidden" id="heureBalanceFin" name="heureBalanceFin" th:value="${concert.heureBalanceFin}">
+
+        <div class="row g-4">
+
+          <!-- ===================== Colonne gauche : le concert ===================== -->
+          <div class="col-lg-7 d-flex flex-column gap-4">
+
+            <section class="ce-bloc" aria-labelledby="titre-lieu">
+              <h2 class="ce-bloc-titre" id="titre-lieu">Lieu et édition</h2>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="scene" class="form-label">Scène <span class="text-danger">*</span></label>
+                  <select id="scene" name="scene" class="form-select" required aria-describedby="aide-scene"
+                          th:classappend="${erreurs.containsKey('scene')} ? 'is-invalid'">
+                    <option value="">-- Sélectionner une scène --</option>
+                    <option th:each="scene : ${scenes}"
+                            th:value="${scene.id}"
+                            th:text="${scene.nom}"
+                            th:selected="${concert.scene != null && concert.scene.id == scene.id}">
+                    </option>
+                  </select>
+                  <div class="invalid-feedback" th:if="${erreurs.containsKey('scene')}"
+                       th:text="${erreurs['scene']}"></div>
+                  <!-- Affiché par concertEdit.js quand on enregistre sans scène -->
+                  <div id="scene-erreur-client" class="invalid-feedback" th:unless="${erreurs.containsKey('scene')}">
+                    Une scène est obligatoire : veuillez en sélectionner une.
+                  </div>
+                  <div id="aide-scene" class="form-text">
+                    Au moins <strong th:text="${tempsEntreConcerts} + ' min'">30 min</strong>
+                    entre deux concerts sur la même scène (balance comprise).
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="edition" class="form-label">Édition <span class="text-danger">*</span></label>
+                  <select id="edition" name="edition" class="form-select"
+                          th:classappend="${erreurs.containsKey('edition')} ? 'is-invalid'">
+                    <option value="">-- Sélectionner une édition --</option>
+                    <option th:each="edition : ${editions}"
+                            th:value="${edition.id}"
+                            th:text="${edition.nomEdition}"
+                            th:attr="data-debut=${edition.dateDebut != null ? #temporals.format(edition.dateDebut, 'yyyy-MM-dd') : ''},
+                                     data-fin=${edition.dateFin != null ? #temporals.format(edition.dateFin, 'yyyy-MM-dd') : ''}"
+                            th:selected="${concert.edition != null and concert.edition.id == edition.id}">
+                    </option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <section class="ce-bloc" aria-labelledby="titre-horaires">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="ce-bloc-titre mb-0" id="titre-horaires">Horaires</h2>
+                <span id="ce-statut" class="ce-statut d-none" aria-live="polite"></span>
+              </div>
+
+              <div class="row g-3 align-items-end mb-3">
+                <div class="col-sm-5">
+                  <label for="ce-jour" class="form-label">Jour du début du concert</label>
+                  <input type="date" id="ce-jour" class="form-control"
+                         th:classappend="${erreurs.containsKey('dateHeureDebut')} ? 'is-invalid'">
+                </div>
+                <div class="col-sm-7">
+                  <p class="ce-aide mb-0">
+                    Saisissez le jour une seule fois, puis les heures : la balance est calculée
+                    automatiquement à partir du début du concert.
+                    Un horaire après minuit passe au lendemain (ou à la veille pour la balance).
+                  </p>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <fieldset class="ce-creneau ce-creneau--balance">
+                    <legend>Balance <span id="ce-duree-balance"></span></legend>
+                    <div class="row g-2">
+                      <div class="col-12 col-sm-6">
+                        <label for="ce-balance-debut" class="form-label">Début</label>
+                        <input type="time" id="ce-balance-debut" class="form-control"
+                               th:classappend="${erreurs.containsKey('heureBalanceDebut')} ? 'is-invalid'">
+                      </div>
+                      <div class="col-12 col-sm-6">
+                        <label for="ce-balance-fin" class="form-label">Fin</label>
+                        <input type="time" id="ce-balance-fin" class="form-control"
+                               th:classappend="${erreurs.containsKey('heureBalanceFin')} ? 'is-invalid'">
+                      </div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                      <small class="ce-aide">
+                        Paramètre : <strong th:text="${tempsBalance} + ' min'">45 min</strong>,
+                        jusqu'au début du concert
+                      </small>
+                      <button type="button" id="btn-recalcul" class="btn btn-outline-secondary btn-sm py-0">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Recalculer
+                      </button>
+                    </div>
+                    <div class="invalid-feedback d-block" th:if="${erreurs.containsKey('heureBalanceDebut')}"
+                         th:text="${erreurs['heureBalanceDebut']}"></div>
+                    <div class="invalid-feedback d-block" th:if="${erreurs.containsKey('heureBalanceFin')}"
+                         th:text="${erreurs['heureBalanceFin']}"></div>
+                  </fieldset>
+                </div>
+                <div class="col-md-6">
+                  <fieldset class="ce-creneau ce-creneau--concert">
+                    <legend>Concert <span id="ce-duree-concert"></span></legend>
+                    <div class="row g-2">
+                      <div class="col-12 col-sm-6">
+                        <label for="ce-concert-debut" class="form-label">Début</label>
+                        <input type="time" id="ce-concert-debut" class="form-control"
+                               th:classappend="${erreurs.containsKey('dateHeureDebut')} ? 'is-invalid'">
+                      </div>
+                      <div class="col-12 col-sm-6">
+                        <label for="ce-concert-fin" class="form-label">Fin</label>
+                        <input type="time" id="ce-concert-fin" class="form-control"
+                               th:classappend="${erreurs.containsKey('dateHeureFin')} ? 'is-invalid'">
+                      </div>
+                    </div>
+                    <div class="invalid-feedback d-block" th:if="${erreurs.containsKey('dateHeureDebut')}"
+                         th:text="${erreurs['dateHeureDebut']}"></div>
+                    <div class="invalid-feedback d-block" th:if="${erreurs.containsKey('dateHeureFin')}"
+                         th:text="${erreurs['dateHeureFin']}"></div>
+                  </fieldset>
+                </div>
+              </div>
+
+              <!-- Frise : remplie par concertEdit.js (fonction majFrise) -->
+              <div id="ce-frise-zone" class="d-none" aria-hidden="true">
+                <div class="ce-frise">
+                  <div id="ce-frise-balance" class="ce-frise-barre ce-frise-barre--balance"></div>
+                  <div id="ce-frise-concert" class="ce-frise-barre ce-frise-barre--concert"></div>
+                </div>
+                <div id="ce-graduations" class="ce-graduations"></div>
+              </div>
+            </section>
+
+            <section class="ce-bloc" aria-labelledby="titre-technique">
+              <h2 class="ce-bloc-titre" id="titre-technique">Technique</h2>
+              <label for="decibelsMax" class="form-label">Niveau sonore maximal</label>
+              <div class="input-group" style="max-width: 220px;">
+                <input type="number" id="decibelsMax" name="decibelsMax" class="form-control" min="0" required
+                       th:value="${concert.id != null ? concert.decibelsMax : 95}">
+                <span class="input-group-text">dB</span>
+              </div>
+            </section>
+          </div>
+
+          <!-- ===================== Colonne droite : le groupe ===================== -->
+          <div class="col-lg-5">
+            <aside class="ce-bloc ce-colonne-groupe" aria-labelledby="titre-groupe">
+              <h2 class="ce-bloc-titre" id="titre-groupe">Groupe programmé</h2>
+
+              <!-- Carte du groupe choisi : mise à jour par concertEdit.js à chaque changement -->
+              <div id="ce-carte-groupe" class="ce-carte-groupe mb-3" th:classappend="${concert.groupe == null} ? 'd-none'">
+                <img id="ce-carte-logo" alt=""
+                     th:src="${concert.groupe != null and concert.groupe.hasLogo()} ? @{/groupes/logo/{id}(id=${concert.groupe.id})} : @{/images/groupes/defaultGroupeAvatar.png}">
+                <div class="d-flex flex-column gap-1" style="min-width: 0;">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span id="ce-carte-nom" class="ce-carte-nom"
+                          th:text="${concert.groupe != null ? concert.groupe.nomGroupe : ''}"></span>
+                    <span id="ce-badge-actuel" class="badge bg-primary"
+                          th:classappend="${concert.groupe == null} ? 'd-none'">Actuel</span>
+                    <span id="ce-badge-remplace" class="badge bg-warning text-dark d-none"></span>
+                  </div>
+                  <span id="ce-carte-infos" class="ce-carte-infos"
+                        th:text="${concert.groupe != null ? concert.groupe.paysOrigine + ' · créé en ' + concert.groupe.anneeCreation : ''}"></span>
+                  <span id="ce-carte-desc" class="ce-carte-desc"
+                        th:text="${concert.groupe != null ? concert.groupe.description : ''}"></span>
+                </div>
+              </div>
+              <p id="ce-carte-vide" class="ce-carte-vide mb-3" th:classappend="${concert.groupe != null} ? 'd-none'">
+                Aucun groupe programmé pour ce concert.
+              </p>
+
+              <label for="rechercheGroupe" class="form-label">
+                Changer de groupe <span class="ce-aide fw-normal">— groupes sans concert</span>
+              </label>
+              <div class="input-group mb-1">
+                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <input type="search" id="rechercheGroupe" class="form-control" placeholder="Nom ou pays du groupe…"
+                       autocomplete="off">
+              </div>
+              <p class="ce-aide mb-2" id="ce-compteur" aria-live="polite"></p>
+
+              <div class="ce-liste-groupes" role="radiogroup" aria-label="Groupe du concert">
+
+                <label class="ce-option-groupe" th:if="${concert.groupe != null}"
+                       th:attr="data-recherche=${#strings.toLowerCase(concert.groupe.nomGroupe + ' ' + (concert.groupe.paysOrigine ?: ''))},
+                                data-nom=${concert.groupe.nomGroupe},
+                                data-infos=${(concert.groupe.paysOrigine ?: '') + ' · créé en ' + (concert.groupe.anneeCreation ?: '?')},
+                                data-description=${concert.groupe.description},
+                                data-logo=${concert.groupe.hasLogo()} ? @{/groupes/logo/{id}(id=${concert.groupe.id})} : @{/images/groupes/defaultGroupeAvatar.png}">
+                  <input type="radio" name="groupeId" th:value="${concert.groupe.id}" checked>
+                  <img alt="" th:src="${concert.groupe.hasLogo()} ? @{/groupes/logo/{id}(id=${concert.groupe.id})} : @{/images/groupes/defaultGroupeAvatar.png}">
+                  <span class="d-flex flex-column" style="min-width: 0;">
+                    <span><span class="ce-option-nom" th:text="${concert.groupe.nomGroupe}"></span>
+                      <span class="badge bg-primary ms-1">Actuel</span></span>
+                    <span class="ce-option-infos"
+                          th:text="${(concert.groupe.paysOrigine ?: '') + ' · ' + (concert.groupe.anneeCreation ?: '')}"></span>
+                    <span><span th:each="style : ${concert.groupe.stylesDuGroupe}" class="hm-pill" th:text="${style.libelle}"></span></span>
+                  </span>
+                </label>
+
+                <label class="ce-option-groupe"
+                       th:each="g : ${groupesSansConcert}" th:if="${concert.groupe == null || g.id != concert.groupe.id}"
+                       th:attr="data-recherche=${#strings.toLowerCase(g.nomGroupe + ' ' + (g.paysOrigine ?: ''))},
+                                data-nom=${g.nomGroupe},
+                                data-infos=${(g.paysOrigine ?: '') + ' · créé en ' + (g.anneeCreation ?: '?')},
+                                data-description=${g.description},
+                                data-logo=${g.hasLogo()} ? @{/groupes/logo/{id}(id=${g.id})} : @{/images/groupes/defaultGroupeAvatar.png}">
+                  <input type="radio" name="groupeId" th:value="${g.id}">
+                  <img alt="" th:src="${g.hasLogo()} ? @{/groupes/logo/{id}(id=${g.id})} : @{/images/groupes/defaultGroupeAvatar.png}">
+                  <span class="d-flex flex-column" style="min-width: 0;">
+                    <span class="ce-option-nom" th:text="${g.nomGroupe}"></span>
+                    <span class="ce-option-infos" th:text="${(g.paysOrigine ?: '') + ' · ' + (g.anneeCreation ?: '')}"></span>
+                    <span><span th:each="style : ${g.stylesDuGroupe}" class="hm-pill" th:text="${style.libelle}"></span></span>
+                  </span>
+                </label>
+
+                <!-- Un concert peut rester sans groupe : groupeId vide = null côté contrôleur -->
+                <label class="ce-option-groupe" data-toujours-visible="true">
+                  <input type="radio" name="groupeId" value="" th:checked="${concert.groupe == null}">
+                  <span class="ce-option-nom fw-normal fst-italic">Aucun groupe</span>
+                </label>
+
+                <p id="ce-aucun-resultat" class="ce-carte-vide d-none mb-0">Aucun groupe ne correspond à la recherche.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="ce-actions">
+          <span class="ce-aide">Les champs marqués <span class="text-danger">*</span> sont obligatoires.</span>
+          <a th:href="@{/concerts/liste}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle me-1"></i>Annuler
+          </a>
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-save me-1"></i>Enregistrer les modifications
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script th:src="@{/js/concertEdit.js}"></script>
+</div>
+</body>
+</html>

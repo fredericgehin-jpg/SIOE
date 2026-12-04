@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="'Identification - ' + ${appNom}">Identification</title>
+  <link rel="icon" th:href="${appLogo}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body.login-body {
+      min-height: 100vh;
+      font-family: "Outfit", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, #1e293b 0, transparent 45%),
+        radial-gradient(circle at 90% 0%, #0f172a 0, transparent 50%),
+        radial-gradient(circle at 50% 100%, #020617 0, #000 60%);
+      background-color: #020617;
+      background-attachment: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      padding: 2rem;
+    }
+    .login-card h2 {
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      text-align: center;
+      color: #111827;
+    }
+    .btn-login {
+      background: #EE5007;
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      width: 100%;
+    }
+    .btn-login:hover {
+      background: #c01f27;
+      color: #fff;
+    }
+  </style>
+</head>
+<body class="login-body">
+
+  <form class="login-card" method="post" th:action="@{/login}">
+    <h2>Identification</h2>
+
+    <div class="alert alert-danger text-center" role="alert"
+         th:if="${not #strings.isEmpty(messageExpiration)}"
+         th:text="${messageExpiration}">
+    </div>
+
+    <div class="alert alert-success text-center" role="alert" th:if="${param.logout}">
+      Vous avez été déconnecté avec succès.
+    </div>
+
+    <div class="alert alert-success text-center" role="alert"
+         th:if="${successMessage}"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${param.error != null}">
+      <div class="alert alert-danger text-center" role="alert" th:if="${typeErreur == 'SaisieIncorrecte'}">
+        Identifiant ou mot de passe incorrect
+      </div>
+      <div class="alert alert-danger text-center" role="alert" th:if="${typeErreur == 'CompteDesactive'}">
+        Connexion impossible : votre compte a été désactivé par un administrateur.
+      </div>
+      <div class="alert alert-danger text-center" role="alert" th:if="${typeErreur == 'ServIndisponible'}">
+        Serveur indisponible
+      </div>
+      <div class="alert alert-danger text-center" role="alert" th:if="${typeErreur == 'Erreur' or typeErreur == null}">
+        Une erreur technique est survenue lors de l'identification
+      </div>
+    </div>
+
+    <div class="alert alert-danger text-center" role="alert"
+         th:if="${not #strings.isEmpty(erreur)}"
+         th:text="${erreur}">
+    </div>
+
+    <div class="mb-3">
+      <input type="text" class="form-control" name="username" placeholder="Identifiant" required autofocus />
+    </div>
+
+    <div class="mb-3">
+      <input type="password" class="form-control" name="password" placeholder="Mot de passe" required />
+    </div>
+
+    <button class="btn btn-login" type="submit">
+      Se connecter
+    </button>
+  </form>
+
+</body>
+</html>

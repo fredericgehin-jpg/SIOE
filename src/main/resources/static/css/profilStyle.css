@@ -1,0 +1,419 @@
+
+/* === Sidebar : Mon profil en bas, sans scroll === */
+
+.hm-sidebar-menu {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100%;
+    height: 100vh !important;
+    min-height: 0 !important;
+    box-sizing: border-box;
+    overflow: hidden !important;
+}
+
+.hm-sidebar-menu .backoffice-nav {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: hidden !important;
+}
+
+.hm-sidebar-menu .hm-nav-main {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    overflow: hidden;
+}
+
+.hm-sidebar-menu .hm-menu-bottom {
+    margin-top: auto !important;
+    padding-top: 10px;
+    padding-bottom: 5px;
+    border-top: 1px solid rgba(59, 130, 246, 0.22);
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   MENU DÉROULANT UTILISATEUR DANS L'EN-TÊTE
+   ========================================================= */
+
+.hm-user-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    z-index: 1100;
+}
+
+.hm-user-trigger {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background-color: rgba(13, 24, 50, 0.9);
+    color: #e2e8f0;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 999px;
+    padding: 5px 14px 5px 6px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    line-height: 1.2;
+    transition: background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.hm-user-trigger:hover,
+.hm-user-trigger[aria-expanded="true"] {
+    background-color: #132347;
+    border-color: #3b82f6;
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.28);
+}
+
+.hm-header-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #3b82f6;
+    flex-shrink: 0;
+}
+
+.hm-header-avatar-fallback {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(37, 99, 235, 0.22);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.55);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.hm-user-greeting {
+    color: #94a3b8;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.hm-user-greeting strong {
+    color: #f8fafc;
+    font-weight: 600;
+}
+
+.hm-dropdown-caret {
+    color: #60a5fa;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.hm-user-trigger[aria-expanded="true"] .hm-dropdown-caret {
+    transform: rotate(180deg);
+}
+
+
+/* Panneau déroulant */
+
+.hm-user-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 195px;
+    background-color: #0b132b;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+    padding: 6px;
+    z-index: 9999;
+}
+
+.hm-user-menu.open {
+    display: block;
+}
+
+.hm-user-menu-item {
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    border-radius: 7px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.hm-user-menu-item:hover {
+    background-color: rgba(59, 130, 246, 0.18);
+    color: #ffffff;
+}
+
+.hm-user-menu-logout {
+    color: #f87171;
+}
+
+.hm-user-menu-logout:hover {
+    background-color: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+}
+
+.hm-user-menu-divider {
+    height: 1px;
+    background-color: rgba(59, 130, 246, 0.18);
+    margin: 5px 4px;
+}
+
+
+/* =========================================================
+   PAGE MON PROFIL
+   ========================================================= */
+
+.hm-profil-btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    background-color: rgba(13, 24, 50, 0.75);
+    color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.hm-profil-btn-back:hover {
+    background-color: #132347;
+    color: #f8fafc;
+    border-color: #3b82f6;
+}
+
+.hm-profil-panel {
+    background-color: #060b19;
+    border: 1px solid rgba(59, 130, 246, 0.16);
+    border-radius: 14px;
+    padding: 22px 26px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.hm-profil-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #f8fafc !important;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.hm-profil-title-icon {
+    font-size: 0.95rem;
+    opacity: 0.9;
+}
+
+.hm-profil-perso-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+@media (max-width: 576px) {
+    .hm-profil-perso-body {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+.hm-profil-avatar-col {
+    width: 118px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hm-profil-avatar-circle {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    background-color: #111c33;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.hm-profil-avatar-circle:hover {
+    transform: scale(1.03);
+    border-color: #3b82f6;
+}
+
+.hm-profil-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hm-profil-avatar-placeholder {
+    color: #93c5fd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hm-profil-btn-sub {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 4px 10px;
+    background-color: transparent;
+    color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.hm-profil-btn-sub:hover {
+    background-color: rgba(59, 130, 246, 0.15);
+    color: #f8fafc;
+    border-color: #3b82f6;
+}
+
+.hm-profil-btn-sub-danger:hover {
+    background-color: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    border-color: #ef4444;
+}
+
+.hm-profil-optional-text {
+    color: #64748b;
+    font-size: 0.76rem;
+    text-align: center;
+}
+
+
+/* Formulaire profil */
+
+#form-profil label,
+#form-profil .hm-profil-field-label {
+    display: block;
+    color: #f8fafc !important;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+#form-profil .hm-profil-white-input,
+#form-profil .hm-profil-white-input:disabled,
+#form-profil .hm-profil-white-input[readonly] {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px;
+    height: 39px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    opacity: 1 !important;
+}
+
+#form-profil .hm-profil-white-input:focus {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28) !important;
+}
+
+#form-profil .hm-profil-locked {
+    cursor: not-allowed;
+}
+
+
+/* Groupes de champs */
+
+#form-profil .hm-profil-input-group .hm-profil-addon {
+    background-color: #e2e8f0 !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-right: none !important;
+    border-radius: 8px 0 0 8px;
+    font-size: 0.9rem;
+    padding: 0 11px;
+}
+
+#form-profil .hm-profil-input-group .hm-profil-white-input {
+    border-radius: 0 8px 8px 0;
+}
+
+#form-profil .hm-profil-input-group .hm-profil-white-input:not(:last-child) {
+    border-radius: 0;
+}
+
+
+/* Bouton afficher / masquer mot de passe */
+
+#form-profil .hm-profil-eye-btn {
+    background-color: #0d1832 !important;
+    color: #cbd5e1 !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+    border-left: none !important;
+    border-radius: 0 8px 8px 0;
+    padding: 0 12px;
+    font-size: 0.9rem;
+}
+
+#form-profil .hm-profil-eye-btn:hover {
+    background-color: #132347 !important;
+    color: #ffffff !important;
+}
+
+
+/* Informations complémentaires */
+
+.hm-profil-meta-label {
+    color: #94a3b8;
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+}
+
+.hm-profil-meta-value {
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.hm-profil-info-hint {
+    color: #3b82f6;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.backoffice-sidebar {
+    height: 100vh;
+    overflow: hidden;
+}

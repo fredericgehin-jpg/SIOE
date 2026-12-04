@@ -1,0 +1,96 @@
+2026-11-30 14:24:46.462  INFO [main] c.h.festival.HellMetzApplication [user:] - Starting HellMetzApplication using Java 25-loom with PID 8532 (C:\Users\EIDEN.romaric\Documents\romaric\hellmetz projet\target\classes started by EIDEN.Romaric in C:\Users\EIDEN.romaric\Documents\romaric\hellmetz projet)
+2026-11-30 14:24:46.477 DEBUG [main] c.h.festival.HellMetzApplication [user:] - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-11-30 14:24:46.477  INFO [main] c.h.festival.HellMetzApplication [user:] - The following 1 profile is active: "prod"
+2026-11-30 14:24:46.916  INFO [main] o.s.d.r.c.RepositoryConfigurationDelegate [user:] - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-30 14:24:46.964  INFO [main] o.s.d.r.c.RepositoryConfigurationDelegate [user:] - Finished Spring Data repository scanning in 43 ms. Found 11 JPA repository interfaces.
+2026-11-30 14:24:47.362  INFO [main] o.s.b.w.e.tomcat.TomcatWebServer [user:] - Tomcat initialized with port 8443 (https)
+2026-11-30 14:24:47.370  INFO [main] o.a.catalina.core.StandardService [user:] - Starting service [Tomcat]
+2026-11-30 14:24:47.370  INFO [main] o.a.catalina.core.StandardEngine [user:] - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-11-30 14:24:47.418  INFO [main] o.a.c.c.C.[Tomcat].[localhost].[/] [user:] - Initializing Spring embedded WebApplicationContext
+2026-11-30 14:24:47.419  INFO [main] o.s.b.w.s.c.ServletWebServerApplicationContext [user:] - Root WebApplicationContext: initialization completed in 911 ms
+2026-11-30 14:24:47.519  INFO [main] o.h.jpa.internal.util.LogHelper [user:] - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-30 14:24:47.559  INFO [main] org.hibernate.Version [user:] - HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-11-30 14:24:47.581  INFO [main] o.h.c.i.RegionFactoryInitiator [user:] - HHH000026: Second-level cache disabled
+2026-11-30 14:24:47.735  INFO [main] o.s.o.j.p.SpringPersistenceUnitInfo [user:] - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-30 14:24:47.752  WARN [main] com.zaxxer.hikari.HikariConfig [user:] - HikariPool-1 - idleTimeout is close to or more than maxLifetime, disabling it.
+2026-11-30 14:24:47.752  INFO [main] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Starting...
+2026-11-30 14:24:47.861  INFO [main] com.zaxxer.hikari.pool.HikariPool [user:] - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@be6d228
+2026-11-30 14:24:47.863  INFO [main] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Start completed.
+2026-11-30 14:24:47.888  WARN [main] org.hibernate.orm.deprecation [user:] - HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-30 14:24:48.641  INFO [main] o.h.e.t.j.p.i.JtaPlatformInitiator [user:] - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-30 14:24:49.213  INFO [main] o.s.o.j.LocalContainerEntityManagerFactoryBean [user:] - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-30 14:24:49.490  INFO [main] o.s.d.j.r.query.QueryEnhancerFactory [user:] - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-30 14:24:50.156  INFO [main] o.s.s.web.DefaultSecurityFilterChain [user:] - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@49e11ca7, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@30bb4248, org.springframework.security.web.context.SecurityContextHolderFilter@60274863, org.springframework.security.web.header.HeaderWriterFilter@52a72430, org.springframework.web.filter.CorsFilter@65beeceb, org.springframework.security.web.csrf.CsrfFilter@11092844, org.springframework.security.web.authentication.logout.LogoutFilter@33df7a87, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@4512085c, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@1a568f25, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@7bf67f81, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@10063448, org.springframework.security.web.access.ExceptionTranslationFilter@104ce963, org.springframework.security.web.access.intercept.AuthorizationFilter@4fc6dcb7]
+2026-11-30 14:24:50.469  INFO [main] o.a.t.u.net.NioEndpoint.certificate [user:] - Connector [https-jsse-nio-8443], TLS virtual host [_default_], certificate type [UNDEFINED] configured from keystore [C:\Users\EIDEN.romaric\.keystore] using alias [tomcat] with trust store [null]
+2026-11-30 14:24:50.483  INFO [main] o.s.b.w.e.tomcat.TomcatWebServer [user:] - Tomcat started on port 8443 (https) with context path ''
+2026-11-30 14:24:50.488  INFO [main] c.h.festival.HellMetzApplication [user:] - Started HellMetzApplication in 4.413 seconds (process running for 5.178)
+2026-11-30 14:25:33.880  INFO [https-jsse-nio-8443-exec-10] o.a.c.c.C.[Tomcat].[localhost].[/] [user:] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-30 14:39:12.404  INFO [SpringApplicationShutdownHook] c.h.f.c.DataSourceShutdownConfig [user:] - Arret de l'application : fermeture du pool 'HikariPool-1'...
+2026-11-30 14:39:12.405  INFO [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Shutdown initiated...
+2026-11-30 14:39:12.406  INFO [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Shutdown completed.
+2026-11-30 14:39:12.406  INFO [SpringApplicationShutdownHook] c.h.f.c.DataSourceShutdownConfig [user:] - Pool HikariCP ferme : toutes les connexions a la base ont ete liberees.
+2026-11-30 14:39:12.406  INFO [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean [user:] - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-30 14:39:19.416  INFO [main] c.h.festival.HellMetzApplication [user:] - Starting HellMetzApplication using Java 25-loom with PID 13876 (C:\Users\EIDEN.romaric\Documents\romaric\hellmetz projet\target\classes started by EIDEN.Romaric in C:\Users\EIDEN.romaric\Documents\romaric\hellmetz projet)
+2026-11-30 14:39:19.416 DEBUG [main] c.h.festival.HellMetzApplication [user:] - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-11-30 14:39:19.416  INFO [main] c.h.festival.HellMetzApplication [user:] - The following 1 profile is active: "prod"
+2026-11-30 14:39:19.867  INFO [main] o.s.d.r.c.RepositoryConfigurationDelegate [user:] - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-30 14:39:19.920  INFO [main] o.s.d.r.c.RepositoryConfigurationDelegate [user:] - Finished Spring Data repository scanning in 47 ms. Found 11 JPA repository interfaces.
+2026-11-30 14:39:20.317  INFO [main] o.s.b.w.e.tomcat.TomcatWebServer [user:] - Tomcat initialized with port 8443 (https)
+2026-11-30 14:39:20.325  INFO [main] o.a.catalina.core.StandardService [user:] - Starting service [Tomcat]
+2026-11-30 14:39:20.325  INFO [main] o.a.catalina.core.StandardEngine [user:] - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-11-30 14:39:20.363  INFO [main] o.a.c.c.C.[Tomcat].[localhost].[/] [user:] - Initializing Spring embedded WebApplicationContext
+2026-11-30 14:39:20.364  INFO [main] o.s.b.w.s.c.ServletWebServerApplicationContext [user:] - Root WebApplicationContext: initialization completed in 919 ms
+2026-11-30 14:39:20.461  INFO [main] o.h.jpa.internal.util.LogHelper [user:] - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-30 14:39:20.503  INFO [main] org.hibernate.Version [user:] - HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-11-30 14:39:20.526  INFO [main] o.h.c.i.RegionFactoryInitiator [user:] - HHH000026: Second-level cache disabled
+2026-11-30 14:39:20.680  INFO [main] o.s.o.j.p.SpringPersistenceUnitInfo [user:] - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-30 14:39:20.697  WARN [main] com.zaxxer.hikari.HikariConfig [user:] - HikariPool-1 - idleTimeout is close to or more than maxLifetime, disabling it.
+2026-11-30 14:39:20.698  INFO [main] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Starting...
+2026-11-30 14:39:20.792  INFO [main] com.zaxxer.hikari.pool.HikariPool [user:] - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6d0114c0
+2026-11-30 14:39:20.793  INFO [main] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Start completed.
+2026-11-30 14:39:20.832  WARN [main] org.hibernate.orm.deprecation [user:] - HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-30 14:39:21.573  INFO [main] o.h.e.t.j.p.i.JtaPlatformInitiator [user:] - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-30 14:39:21.854  INFO [main] o.s.o.j.LocalContainerEntityManagerFactoryBean [user:] - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-30 14:39:22.130  INFO [main] o.s.d.j.r.query.QueryEnhancerFactory [user:] - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-30 14:39:22.816  INFO [main] o.s.s.web.DefaultSecurityFilterChain [user:] - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@7a82be85, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@42c10f3d, org.springframework.security.web.context.SecurityContextHolderFilter@7e8b070e, org.springframework.security.web.header.HeaderWriterFilter@12c9803d, org.springframework.web.filter.CorsFilter@791a53c7, org.springframework.security.web.csrf.CsrfFilter@427b8fe4, org.springframework.security.web.authentication.logout.LogoutFilter@3a1e803, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@1bc41486, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@143a4506, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@706ff320, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@41c6dbac, org.springframework.security.web.access.ExceptionTranslationFilter@5618b26b, org.springframework.security.web.access.intercept.AuthorizationFilter@29923d3d]
+2026-11-30 14:39:23.121  INFO [main] o.a.t.u.net.NioEndpoint.certificate [user:] - Connector [https-jsse-nio-8443], TLS virtual host [_default_], certificate type [UNDEFINED] configured from keystore [C:\Users\EIDEN.romaric\.keystore] using alias [tomcat] with trust store [null]
+2026-11-30 14:39:23.137  INFO [main] o.s.b.w.e.tomcat.TomcatWebServer [user:] - Tomcat started on port 8443 (https) with context path ''
+2026-11-30 14:39:23.137  INFO [main] c.h.festival.HellMetzApplication [user:] - Started HellMetzApplication in 4.084 seconds (process running for 4.916)
+2026-11-30 14:39:34.074  INFO [https-jsse-nio-8443-exec-4] o.a.c.c.C.[Tomcat].[localhost].[/] [user:] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-30 14:49:45.483  INFO [SpringApplicationShutdownHook] c.h.f.c.DataSourceShutdownConfig [user:] - Arret de l'application : fermeture du pool 'HikariPool-1'...
+2026-11-30 14:49:45.484  INFO [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Shutdown initiated...
+2026-11-30 14:49:45.485  INFO [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Shutdown completed.
+2026-11-30 14:49:45.485  INFO [SpringApplicationShutdownHook] c.h.f.c.DataSourceShutdownConfig [user:] - Pool HikariCP ferme : toutes les connexions a la base ont ete liberees.
+2026-11-30 14:49:45.485  INFO [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean [user:] - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-30 14:49:47.146  INFO [main] c.h.festival.HellMetzApplication [user:] - Starting HellMetzApplication using Java 25-loom with PID 10388 (C:\Users\EIDEN.romaric\Documents\romaric\hellmetz projet\target\classes started by EIDEN.Romaric in C:\Users\EIDEN.romaric\Documents\romaric\hellmetz projet)
+2026-11-30 14:49:47.147 DEBUG [main] c.h.festival.HellMetzApplication [user:] - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-11-30 14:49:47.148  INFO [main] c.h.festival.HellMetzApplication [user:] - The following 1 profile is active: "prod"
+2026-11-30 14:49:47.619  INFO [main] o.s.d.r.c.RepositoryConfigurationDelegate [user:] - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-30 14:49:47.669  INFO [main] o.s.d.r.c.RepositoryConfigurationDelegate [user:] - Finished Spring Data repository scanning in 44 ms. Found 11 JPA repository interfaces.
+2026-11-30 14:49:48.065  INFO [main] o.s.b.w.e.tomcat.TomcatWebServer [user:] - Tomcat initialized with port 8443 (https)
+2026-11-30 14:49:48.072  INFO [main] o.a.catalina.core.StandardService [user:] - Starting service [Tomcat]
+2026-11-30 14:49:48.072  INFO [main] o.a.catalina.core.StandardEngine [user:] - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-11-30 14:49:48.111  INFO [main] o.a.c.c.C.[Tomcat].[localhost].[/] [user:] - Initializing Spring embedded WebApplicationContext
+2026-11-30 14:49:48.111  INFO [main] o.s.b.w.s.c.ServletWebServerApplicationContext [user:] - Root WebApplicationContext: initialization completed in 928 ms
+2026-11-30 14:49:48.209  INFO [main] o.h.jpa.internal.util.LogHelper [user:] - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-30 14:49:48.252  INFO [main] org.hibernate.Version [user:] - HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-11-30 14:49:48.274  INFO [main] o.h.c.i.RegionFactoryInitiator [user:] - HHH000026: Second-level cache disabled
+2026-11-30 14:49:48.438  INFO [main] o.s.o.j.p.SpringPersistenceUnitInfo [user:] - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-30 14:49:48.457  WARN [main] com.zaxxer.hikari.HikariConfig [user:] - HikariPool-1 - idleTimeout is close to or more than maxLifetime, disabling it.
+2026-11-30 14:49:48.457  INFO [main] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Starting...
+2026-11-30 14:49:48.573  INFO [main] com.zaxxer.hikari.pool.HikariPool [user:] - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3ee6dc82
+2026-11-30 14:49:48.575  INFO [main] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Start completed.
+2026-11-30 14:49:48.611  WARN [main] org.hibernate.orm.deprecation [user:] - HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-30 14:49:49.351  INFO [main] o.h.e.t.j.p.i.JtaPlatformInitiator [user:] - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-30 14:49:49.902  INFO [main] o.s.o.j.LocalContainerEntityManagerFactoryBean [user:] - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-30 14:49:50.163  INFO [main] o.s.d.j.r.query.QueryEnhancerFactory [user:] - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-30 14:49:50.833  INFO [main] o.s.s.web.DefaultSecurityFilterChain [user:] - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@6f7a6cc9, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@60144979, org.springframework.security.web.context.SecurityContextHolderFilter@55744b16, org.springframework.security.web.header.HeaderWriterFilter@1bee92f9, org.springframework.web.filter.CorsFilter@3b1870b6, org.springframework.security.web.csrf.CsrfFilter@3498df74, org.springframework.security.web.authentication.logout.LogoutFilter@32a7f41b, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@4f028abf, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@3065a6ee, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@7d2fc711, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@7225f0fe, org.springframework.security.web.access.ExceptionTranslationFilter@706ff320, org.springframework.security.web.access.intercept.AuthorizationFilter@642d7996]
+2026-11-30 14:49:51.135  INFO [main] o.a.t.u.net.NioEndpoint.certificate [user:] - Connector [https-jsse-nio-8443], TLS virtual host [_default_], certificate type [UNDEFINED] configured from keystore [C:\Users\EIDEN.romaric\.keystore] using alias [tomcat] with trust store [null]
+2026-11-30 14:49:51.145  INFO [main] o.s.b.w.e.tomcat.TomcatWebServer [user:] - Tomcat started on port 8443 (https) with context path ''
+2026-11-30 14:49:51.150  INFO [main] c.h.festival.HellMetzApplication [user:] - Started HellMetzApplication in 4.391 seconds (process running for 4.832)
+2026-11-30 15:27:26.112  INFO [https-jsse-nio-8443-exec-8] o.a.c.c.C.[Tomcat].[localhost].[/] [user:] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-30 15:28:37.881  INFO [SpringApplicationShutdownHook] c.h.f.c.DataSourceShutdownConfig [user:] - Arret de l'application : fermeture du pool 'HikariPool-1'...
+2026-11-30 15:28:37.881  INFO [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Shutdown initiated...
+2026-11-30 15:28:37.882  INFO [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource [user:] - HikariPool-1 - Shutdown completed.
+2026-11-30 15:28:37.883  INFO [SpringApplicationShutdownHook] c.h.f.c.DataSourceShutdownConfig [user:] - Pool HikariCP ferme : toutes les connexions a la base ont ete liberees.
+2026-11-30 15:28:37.883  INFO [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean [user:] - Closing JPA EntityManagerFactory for persistence unit 'default'

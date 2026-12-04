@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(~{::content})}">
+<head>
+  <title>Artistes</title>
+</head>
+<body>
+<div th:fragment="content">
+  <div class="hm-card">
+    <div class="hm-card-header">
+      <div>
+        <div class="hm-tag">Artiste</div>
+        <div class="hm-card-title">
+          <span th:if="${artiste.id != null}" th:text="'Modifier artiste : ' + ${artiste.nom}"></span>
+          <span th:unless="${artiste.id != null}">Nouvel artiste</span>
+        </div>
+      </div>
+      <a th:href="${idGroupeParam != null} ? @{/groupes/ajouter(id=${idGroupeParam})} : @{/artistes/liste}"
+         class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Retour
+      </a>
+    </div>
+
+    <div class="p-4">
+      <form th:action="@{/artistes/edit}" method="post" enctype="multipart/form-data">
+
+        <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+
+        <input th:if="${artiste.id != null}" type="hidden" name="id" th:value="${artiste.id}">
+        <input th:if="${idGroupeParam != null}" type="hidden" name="idGroupeParam" th:value="${idGroupeParam}">
+        <input type="hidden" name="supprimerPhoto" id="supprimer_photo" value="false">
+        <input type="hidden" name="urlPhoto" id="urlPhoto" th:value="${artiste.urlPhoto}">
+
+        <div class="row mb-3">
+          <div class="col-auto" style="text-align:center">
+            <label for="artistePhoto" style="cursor:pointer; display:inline-block;">
+              <img id="preview"
+                   th:src="${artiste.hasPhoto()} ? @{/artistes/photo/{id}(id=${artiste.id})} : @{/images/artistes/defaultAvatar.png}"
+                   style="width:180px; height:180px; border-radius:5%; object-fit:cover;">
+            </label>
+            <input type="file" id="artistePhoto" name="artistePhoto" accept="image/png, image/jpeg, image/gif, image/webp, image/svg+xml" style="display:none;">
+            <div id="containerBtnSupprimer"
+                 th:style="${artiste.hasPhoto()} ? 'display:block; margin-top:6px;' : 'display:none; margin-top:6px;'">
+              <button type="button" id="btnSupprimerPhoto" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-trash me-1"></i>Supprimer
+              </button>
+            </div>
+          </div>
+
+          <div class="col mb-3" style="display:flex; flex-direction:column; justify-content:space-between; height:180px;">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="nom" class="form-label fw-bold">Nom <span class="text-danger">*</span></label>
+                <input type="text" id="nom" name="nom" class="form-control"
+                       th:value="${artiste.nom}" required>
+              </div>
+              <div class="col-md-6">
+                <label for="prenom" class="form-label fw-bold">Prénom <span class="text-danger">*</span></label>
+                <input type="text" id="prenom" name="prenom" class="form-control"
+                       th:value="${artiste.prenom}" required>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <label for="nomScene" class="form-label fw-bold">Nom de scène</label>
+                <input type="text" id="nomScene" name="nomScene" class="form-control"
+                       th:value="${artiste.nomScene}">
+              </div>
+              <div class="col-md-6">
+                <label for="nationalite" class="form-label fw-bold">Nationalité</label>
+                <input type="text" id="nationalite" name="nationalite" class="form-control"
+                       th:value="${artiste.nationalite}">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-12">
+            <label for="biographie" class="form-label fw-bold">Biographie</label>
+            <textarea id="biographie" name="biographie" class="form-control"
+                      style="height:200px" th:text="${artiste.biographie}"></textarea>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label for="idStyle" class="form-label fw-bold">Style</label>
+            <select id="idStyle" name="style.id" class="form-control" required>
+              <option value="">-- Sélectionner un style --</option>
+              <option th:each="style : ${styles}"
+                      th:value="${style.id}"
+                      th:text="${style.libelle}"
+                      th:selected="${artiste.style != null && artiste.style.id == style.id}">
+              </option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="exigencesCatering" class="form-label fw-bold">Exigences</label>
+            <textarea id="exigencesCatering" name="exigencesCatering"
+                      class="form-control" th:text="${artiste.exigencesCatering}"></textarea>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+          <a th:href="${idGroupeParam != null} ? @{/groupes/ajouter(id=${idGroupeParam})} : @{/artistes/liste}"
+             class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle me-1"></i>Annuler
+          </a>
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-save me-1"></i>Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script th:inline="javascript">
+    const defaultAvatarUrl = /*[[@{/images/artistes/defaultAvatar.png}]]*/ '';
+
+    const containerBtn = document.getElementById('containerBtnSupprimer');
+    const inputPhoto = document.getElementById('artistePhoto');
+
+    inputPhoto.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        document.getElementById('preview').src = URL.createObjectURL(file);
+        document.getElementById('supprimer_photo').value = "false";
+
+        if (containerBtn) {
+          containerBtn.style.display = "block";
+        }
+      }
+    });
+
+    const btnSuppr = document.getElementById('btnSupprimerPhoto');
+    if (btnSuppr) {
+      btnSuppr.addEventListener('click', function() {
+        document.getElementById('preview').src = defaultAvatarUrl;
+        document.getElementById('urlPhoto').value = "";
+        inputPhoto.value = "";
+        document.getElementById('supprimer_photo').value = "true";
+
+        if (containerBtn) {
+          containerBtn.style.display = "none";
+        }
+      });
+    }
+  </script>
+</div>
+</body>
+</html>
